@@ -13,10 +13,16 @@ const CENTRE = TAILLE / 2;
 const RAYON = 54;
 const PAS_DEGRES = 5;
 const VENT_MAX_KMH = 100;
-// Couleur de chaque niveau, du bleu au noir, visible seulement sur la case sélectionnée.
+// Couleur de chaque niveau, du bleu au noir : case sélectionnée et tuile Végétation.
+export const COULEURS_SECHERESSE: Record<DroughtLevel, string> = {
+  [DroughtLevel.NoDrought]: "#1e88e5", [DroughtLevel.MildDrought]: "#1a5aa8",
+  [DroughtLevel.MediumDrought]: "#14305e", [DroughtLevel.SevereDrought]: "#000000",
+};
 const SECHERESSES: [DroughtLevel, string, string][] = [
-  [DroughtLevel.NoDrought, "Aucune", "#1e88e5"], [DroughtLevel.MildDrought, "Légère", "#1a5aa8"],
-  [DroughtLevel.MediumDrought, "Moyenne", "#14305e"], [DroughtLevel.SevereDrought, "Sévère", "#000000"],
+  [DroughtLevel.NoDrought, "Aucune", COULEURS_SECHERESSE[DroughtLevel.NoDrought]],
+  [DroughtLevel.MildDrought, "Légère", COULEURS_SECHERESSE[DroughtLevel.MildDrought]],
+  [DroughtLevel.MediumDrought, "Moyenne", COULEURS_SECHERESSE[DroughtLevel.MediumDrought]],
+  [DroughtLevel.SevereDrought, "Sévère", COULEURS_SECHERESSE[DroughtLevel.SevereDrought]],
 ];
 
 // Icônes dessinées en SVG (aucune ressource externe).

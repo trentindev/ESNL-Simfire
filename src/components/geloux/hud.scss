@@ -134,3 +134,11 @@
   color: #2b303a;
   font-size: 18px; font-weight: 700;
 }
+
+// Niveau de sécheresse sur la couleur choisie dans la mini-interface (lisible sur fond sombre).
+.pastilleSecheresse {
+  display: inline-block;
+  padding: 2px 10px 4px;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+}

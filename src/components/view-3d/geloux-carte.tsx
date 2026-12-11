@@ -142,7 +142,7 @@ export const GelouxCarte = observer(function GelouxCarte() {
 
       {effets.departChoisi &&
         <Etiquette sim={sim} x={effets.departChoisi.x * KM_EN_PIEDS / sim.config.modelWidth}
-          y={effets.departChoisi.y * KM_EN_PIEDS / sim.config.modelHeight} texte="Départ choisi" classe={css.depart} />}
+          y={effets.departChoisi.y * KM_EN_PIEDS / sim.config.modelHeight} texte="Départ Feu" classe={css.depart} />}
       {effets.pointCoupeFeu &&
         <Etiquette sim={sim} x={effets.pointCoupeFeu[0] / sim.config.modelWidth}
           y={effets.pointCoupeFeu[1] / sim.config.modelHeight} texte="Départ du coupe-feu" classe={css.village} />}

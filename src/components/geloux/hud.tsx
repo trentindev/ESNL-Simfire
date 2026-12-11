@@ -6,11 +6,10 @@ import { useStores } from "../../use-stores";
 import { FireState } from "../../models/cell";
 import { DEMO } from "../../geloux/demo";
 import { getEffets } from "../../geloux/effets";
-import { droughtDisplayLabels } from "../../types";
+import { DroughtLevel, droughtDisplayLabels } from "../../types";
 import { KMH_EN_MPH } from "../../geloux/preset";
-import { degToCompassFr } from "../wind-dial";
 import geo from "../../geloux/donnees-geo.json";
-import { PanneauPilotage } from "./panneau";
+import { COULEURS_SECHERESSE, PanneauPilotage } from "./panneau";
 import { AnalyseIA } from "./analyse-ia";
 import css from "./hud.scss";
 
@@ -98,14 +97,17 @@ export const GelouxHud = observer(function GelouxHud() {
           <div className={css.valeur}>
             {nombre(ventKmh)} km/h
           </div>
-          <div className={css.detail}>venant {degToCompassFr(sim.wind.direction)}</div>
         </div>
         <div className={`${css.tuile} ${effets.caniculeEnCours ? css.alerte : ""}`}>
           <div className={css.etiquette}>Végétation</div>
-          <div className={css.valeurMoyenne}>{secheresse}</div>
+          <div className={css.valeurMoyenne}>
+            <span className={css.pastilleSecheresse}
+              style={{ background: COULEURS_SECHERESSE[sim.zones[0]?.droughtLevel ?? DroughtLevel.MediumDrought] }}>{secheresse}
+            </span>
+          </div>
         </div>
         <div className={css.tuile}>
-          <div className={css.etiquette}>Coupe-feux tracés</div>
+          <div className={css.etiquette}>Nouveaux coupe-feux</div>
           <div className={css.valeurMoyenne}>{nombre(Math.round(effets.longueurCoupeFeuxM / 10) * 10)} m</div>
         </div>
       </div>
