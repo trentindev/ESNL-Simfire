@@ -27,18 +27,18 @@
   }
 }
 
-.villagePrincipal { @extend %etiquette; font-size: 40px; letter-spacing: 1px;
+.villagePrincipal { @extend %etiquette; font-size: 26px; letter-spacing: 1px;
   .nom:not(:empty) { background: rgba(255, 114, 0, 0.95); }
-  &::before { width: 18px; height: 18px; } }
-.village { @extend %etiquette; font-size: 28px; }
-.hameau { @extend %etiquette; font-size: 17px; font-weight: 400;
+  &::before { width: 14px; height: 14px; } }
+.village { @extend %etiquette; font-size: 19px; }
+.hameau { @extend %etiquette; font-size: 13px; font-weight: 400;
   &::before { width: 7px; height: 7px; border-width: 2px; }
   .nom:not(:empty) { background: rgba(25, 30, 40, 0.6); padding: 0 6px 1px; } }
 .riviere, .ruisseau { @extend %etiquette; font-style: italic;
   &::before { display: none; }
   .nom:not(:empty) { background: rgba(20, 100, 200, 0.92); } }
-.riviere { font-size: 30px; }
-.ruisseau { font-size: 19px; }
+.riviere { font-size: 19px; }
+.ruisseau { font-size: 13px; }
 .lieu { @extend %etiquette; font-size: 15px;
   &::before { width: 13px; height: 13px; border-radius: 3px; background: #ffd23f; } }
 

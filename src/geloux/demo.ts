@@ -25,7 +25,7 @@ export type Secheresse = "aucune" | "legere" | "moyenne" | "severe";
 
 export const DEMO = {
   // ---------------------------------------------------------------- Textes
-  titre: "GELOUX",
+  titre: "Commune de geloux",
   sousTitre: "Projet école ESNL : simulation pédagogique d'un feu de forêt",
 
   // ---------------------------------------------------------------- Météo
