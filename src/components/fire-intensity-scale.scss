@@ -1,0 +1,76 @@
+@import "common.scss";
+
+$swatchWidth: 27px;
+$swatchesWidth: $swatchWidth * 3;
+
+.fireIntensityScale {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: $controlText;
+
+  .title {
+    position: absolute;
+    left: 10px;
+    top: 6px;
+    width: 84px;
+    height: 34px;
+    // `pre`, not `pre-line`: both honor the authored break, but `pre-line`
+    // still soft-wraps, and "Fire Intensity" is 87px on the fallback font
+    // inside this 84px box, so it would take a third line and overflow the
+    // container. `pre` overflows 3px sideways into the inset instead.
+    white-space: pre;
+    font-family: Lato;
+    font-size: 14px;
+    font-weight: bold;
+    text-align: center;
+  }
+
+  .barsContainer {
+    box-sizing: border-box;
+    position: absolute;
+    left: 11px;
+    top: 45px;
+    width: $swatchesWidth + 2px;
+    height: 12px;
+    border: solid 1px $controlGray;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: row;
+  }
+
+  .swatch {
+    width: $swatchWidth;
+    height: 100%;
+
+    &:first-child {
+      border-top-left-radius: 2px;
+      border-bottom-left-radius: 2px;
+    }
+
+    &:last-child {
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+    }
+  }
+
+  .labels {
+    position: absolute;
+    left: 12px;
+    top: 59px;
+    width: $swatchesWidth;
+    height: 16px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    font-family: $scaleFont;
+    font-size: 14px;
+    line-height: 16px;
+  }
+
+  // each label spans its end swatch, so centering here centers under that swatch
+  .label {
+    width: $swatchWidth;
+    text-align: center;
+  }
+}

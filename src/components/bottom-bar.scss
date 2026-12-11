@@ -1,0 +1,386 @@
+@import "common.scss";
+
+$overflowHeight: 11px;
+
+// Covers part of the border, just below the rounded corner.
+%borderCover {
+  content: '';
+  display: block;
+  position: absolute;
+  height: $bottomBarHeight + $bottomBarBorderWidth;
+  width: $bottomBarBorderWidth;
+  bottom: 0;
+  background: #fff;
+}
+
+.bottomBar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+
+  background: #fff;
+  color: $controlLabel;
+  height: $bottomBarHeight;
+  display: flex;
+  justify-content: space-between;
+  border-top: $bottomBarBorderStyle;
+  z-index: 1;
+
+  .leftContainer {
+    // Balanced against .rightContainer (both flex: 1) so .mainContainer stays
+    // centered between them. The logo stays at the container's left edge.
+    flex: 1;
+    position: relative;
+    vertical-align: top;
+    padding: 14px 10px 0 10px;
+    .logo, .logoSmall {
+      height: 38px;
+    }
+  }
+
+  // Right region (WM-6). Balances .leftContainer to keep .mainContainer centered.
+  // Holds the Hazbot button (centered via margin: 0 auto) and the fullscreen
+  // toggle pinned to the far right — so the button sits centered in the gap
+  // between the last control and the fullscreen button (AP-79).
+  .rightContainer {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .mainContainer {
+    display: flex;
+  }
+
+  // Base styles that ensure that given container sticks out from the bottom bar, has a nice, round corners and its border
+  // matches rest of the bottom bar correctly.
+  .widgetGroup {
+    height: $bottomBarHeight + $overflowHeight;
+    margin-top: -$overflowHeight;
+    z-index: 1000;
+    background: #fff;
+    border-radius: 0;
+    border-top: $bottomBarBorderStyle;
+    border-top-left-radius: $bottomBarBorderRadius;
+    border-top-right-radius: $bottomBarBorderRadius;
+    position: relative;
+    // Left border is necessary so the rounded corner looks good (otherwise, border would end in the middle of curve).
+    border-left: $bottomBarBorderStyle;
+    // However, it needs to be mostly covered.
+    &:before {
+      @extend %borderCover;
+      left: -$bottomBarBorderWidth;
+    }
+    // Right border is necessary so the rounded corner looks good (otherwise, border would end in the middle of curve).
+    border-right: $bottomBarBorderStyle;
+    // However, it needs to be mostly covered.
+    &:after {
+      @extend %borderCover;
+      right: -$bottomBarBorderWidth;
+    }
+    margin-left: -$bottomBarBorderWidth;
+    margin-right: $bottomBarWidgetGroupSpacing;
+  }
+
+  // Why global .hoverable?
+  // It's being used by some child components to turn on initial hover effect.
+  :global(.hoverable):hover {
+    background: $hoverColor;
+  }
+
+  // Spark gets an explicit content width to force the inner IconButton to
+  // 60 px. Without this, `.iconButton { width: 100%; min-width: 60px }`
+  // creates a circular-sizing dependency with its shrink-wrapping parent;
+  // the browser resolves it to MUI's `.MuiButton-root { min-width: 64px }`
+  // default, rendering the widget at 66 px (64 + 2 border) instead of the
+  // spec's 62 px (60 + 2 border). Same pattern as `.terrainButton` (width 82);
+  // pill buttons (Clear All / Restart / Start) avoid this because `.playbackButton`
+  // has no `width: 100%` and so doesn't trigger the circular sizing.
+  .placeSpark {
+    width: 60px;
+    // Also constrain the inner MUI Button to 60 so its icon SVG (sized
+    // `width: 100%` via .iconButton's rule) doesn't overflow the 60 px
+    // widgetGroup content area. Nested, the tag selector compiles to
+    // `.bottomBar .placeSpark button` (0,2,1) and beats both `.iconButton`
+    // (0,1,0) and MUI's `.MuiButton-root { min-width: 64px }` (0,1,0). Same
+    // cross-module pattern as `.fireLineHelitack button { width: 65px }`.
+    // Both `min-width` and `width` need overriding here: effective
+    // rendered width = max(min-width, width), so leaving MUI's
+    // min-width: 64 in play would clamp the rendered width back to 64.
+    button {
+      min-width: 60px;
+      width: 60px;
+    }
+    // Spark bubble abuts the Restart bubble (no gap)
+    margin-right: 0;
+  }
+
+  // 90 px of content inside the shared 1 px border, per the board's 90/92 group.
+  // The switch itself fills this, so the width lives here only.
+  .vegetationKey {
+    width: 90px;
+  }
+
+  // Clear All is the one pill wider than 60. `.playbackButton` locks all three
+  // pills to `width: 60px !important` (the rule below explains why the
+  // !important is unavoidable there), so reaching 66 has to beat an !important
+  // declaration, which specificity alone cannot do. Nested, this compiles to
+  // `.bottomBar .clearAll button` (0,2,1) and outranks `.playbackButton` (0,1,0).
+  // `min-width` needs no companion override: `.playbackButton` pins it at 60,
+  // and the used width is clamp(min-width, width), so a floor below the target
+  // never binds. That is what separates this from `.placeSpark button`, where
+  // the competing min-width is MUI's 64 and so exceeds that rule's 60 target.
+  .clearAll {
+    button {
+      width: 66px !important;
+    }
+  }
+
+  // Start bubble abuts the Restart bubble (no gap)
+  .restart {
+    margin-right: 0;
+  }
+
+  // Speed bubble abuts the Start bubble (no gap). Same trick as .placeSpark /
+  // .restart: zero the right margin and the next group's -1px left margin pulls
+  // it flush.
+  .startButton {
+    margin-right: 0;
+  }
+
+  // 97 px of content inside the shared 1 px border, per the board's 97/99 group.
+  // The control fills this, so the width lives here only, as .vegetationKey does.
+  .speedControl {
+    width: 97px;
+
+    // The board's Select state turns the bubble #dfdfdf as well as the thumb's
+    // ring, and the ring is white, so on a white bubble it is invisible. Hover
+    // gets this from the `hoverable` class, but MUI takes no pointer capture
+    // (useSlider.js listens on the document), so a drag that leaves the bubble
+    // drops :hover while Mui-active stays on the thumb. This is the only selector
+    // that reaches the group from the thumb's state; the control's own stylesheet
+    // lives inside .content and cannot style an ancestor.
+    // :global is required: without it css-loader hashes Mui-active.
+    &:has(:global(.Mui-active)) {
+      background: $hoverColor;
+    }
+  }
+
+  // Fireline and Helitack each get their own widgetGroup so each has a
+  // rounded bubble top, per designer ("two bubbles that abut, not one
+  // shared bubble"). Each inner MUI Button is locked to 65px so the
+  // widgetGroup shrink-wraps to 67px (65 content + 1px border each
+  // side). The `button` tag selector is used rather than `.iconButton`
+  // because `.iconButton` is defined in icon-button.scss and gets
+  // hashed per-file by CSS modules. Mirrors the cross-module pattern
+  // at `.terrainButton button svg` above.
+  .fireLineButton, .helitackButton {
+    button {
+      width: 65px;
+    }
+  }
+  // Designer: Fireline bubble abuts the Helitack bubble (no gap). Same
+  // trick as .placeSpark / .restart: zero the right margin and
+  // the next group's -1px left margin pulls it flush.
+  .fireLineButton {
+    margin-right: 0;
+  }
+
+  // WM-6 Hazbot button container, inside .rightContainer. `margin: 0 auto`
+  // centers it horizontally in the right region's free space (between the last
+  // control and the fullscreen toggle). NOT a `.widgetGroup` (no white bubble /
+  // rounded-top frame) — the button is a self-contained #c1daff pill that sits
+  // directly in the bar per AP-79. Pulse rings overflow, so don't clip.
+  .hazbotButton {
+    display: flex;
+    align-items: center;
+    margin: 0 auto;
+    overflow: visible;
+  }
+
+  .terrainButton{
+    width: 82px;
+    text-align: center;
+
+    // Constrain the Setup icon to its 62px design size (centered, 10px padding each side),
+    // overriding the shared `.iconButton svg { width: 100% }` rule. The extra `button`
+    // element keeps this selector more specific than that shared rule regardless of
+    // stylesheet order. Targets both the icon and its hover-highlight SVG.
+    button svg {
+      width: 62px;
+      left: 10px;
+    }
+  }
+
+  .fullscreenIcon {
+    // 62 x 62 square hit-target with the 42 x 42 icon centered. margin-top:1
+    // sits the container so the icon's visual bottom aligns with the
+    // icon-label baseline. Previous 64-tall + margin-top:6 overflowed
+    // the 65 px bar by 5 px.
+    margin-right: 0;
+    // WM-6: 10px gap between the Hazbot button and the fullscreen toggle (AP-79).
+    margin-left: 10px;
+    margin-top: 1px;
+    height: 62px;
+    width: 62px;
+    background-size: 42px 42px;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    background-image: url("../assets/fullscreen.svg");
+    &:hover {
+      background-image: url("../assets/fullscreen-dark.svg");
+    }
+    &.fullscreen {
+      background-image: url("../assets/fullscreen-exit.svg");
+      &:hover {
+        background-image: url("../assets/fullscreen-exit-dark.svg");
+      }
+    }
+  }
+}
+
+// Mirrors `.iconButtonText` in icon-button.scss so playback labels (Clear All /
+// Restart / Start / Pause) share the same baseline as Setup / Spark / Fireline /
+// Helitack. Wrapped in a span by bottom-bar.tsx so it can be positioned
+// independently of the inline-flow text node it used to be.
+.playbackButtonLabel {
+  position: absolute;
+  top: 45px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.playbackButton {
+  // Force a fixed 60 px content width. MUI's `.MuiButton-root` default
+  // sets `min-width: 64px` via emotion, which is injected after our
+  // static SCSS and wins on equal-specificity source-order. Without
+  // !important the effective width is max(min-width, width) =
+  // max(64, 60) = 64, and the Clear All / Restart / Start pills would each
+  // render 4 px wider than the 62 px border box they default to.
+  // Same !important pattern as the disabled-opacity override below.
+  min-width: 60px !important;
+  width: 60px !important;
+  height: 100%;
+  color: #434343;
+  font-weight: bold;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+
+  &:hover svg {
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.5);
+  }
+  &:active svg {
+    box-shadow: 0 0 0 4px rgba(255,255,255,1);
+  }
+
+  &:first-child {
+    border-top-left-radius: 10px !important;
+  }
+  &:last-child {
+    border-top-right-radius: 10px !important;
+  }
+  svg {
+    background: white;
+    // Absolute positioning (mirroring icon-button.scss) so the label below
+    // can also be absolutely positioned at top:45 without flex recentering
+    // the icon. Playback labels should be at the same baseline as the
+    // IconButton labels (Setup/Spark/Fireline/Helitack). top:14 keeps the
+    // 30px circle at the same y-position it occupied under the previous
+    // flex-centered layout (icon bottom at ~44, leaving ~4px clearance
+    // above the label at top:45).
+    position: absolute;
+    top: 14px;
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    display: block;
+    height: 30px;
+    width: 30px;
+    border-radius: 15px;
+    path {
+      fill: #797979;
+    }
+  }
+
+  &:disabled {
+    // Per Zeplin spec: grayscale + content faded to 0.35, button background
+    // unchanged.
+    //
+    // MUI's own `:disabled` rule (emotion-generated for MUI Button) applies
+    // `opacity: 0.25` to the whole button — without the `opacity: 1`
+    // override below, that 0.25 compounds with our content's
+    // `> span { opacity }` (0.25 × 0.35 ≈ 0.09), rendering icons nearly
+    // invisible against the near-white bottom bar. The `!important` is
+    // needed because MUI's emotion class is more specific.
+    opacity: 1 !important;
+    // Targets the inner span (the JSX explicitly wraps content in
+    // <span><Icon/> Label</span> at bottom-bar.tsx).
+    //
+    // MUI-version-coupled: today (MUI v5 with `disableRipple={true}`) MUI
+    // injects no other span child. A future MUI major-version upgrade that
+    // re-introduces a wrapper span (precedent: v4→v5 removed
+    // `.MuiButton-label`) would shift `> span` to match the MUI wrapper —
+    // verify in DevTools on any MUI major upgrade.
+    > span {
+      opacity: 0.35;
+    }
+    filter: grayscale(1);
+    // Prevent the hover/active glow from re-amplifying contrast while disabled.
+    &:hover svg, &:active svg {
+      box-shadow: none;
+    }
+  }
+}
+
+// Designer/developer alignment aid. Renders only when ?bottomBarBaseline=true
+// (see config.ts). 1px red line across the viewport, positioned at the
+// icon-label baseline (visible bottom of the "Setup" / "Spark" / etc.
+// glyphs). 12px from viewport bottom = label-box bottom (11px above bar
+// bottom) minus 1px line-box descent slack, the value measured live.
+.bottomBarBaseline {
+  position: fixed;
+  bottom: 12px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: red;
+  z-index: 99999;
+  pointer-events: none;
+}
+
+// The large logo is drawn only where the row can still hold it. Its 140px floor plus the
+// controls (674) and the right container (194, set by the Hazbot button) needs 1008; the
+// small logo's 53.3 floor brings that down to 921. Swapping at anything below 1008 draws a
+// logo that does not fit and pushes the fullscreen toggle off the right edge. The two
+// queries must not both match at the boundary, or neither logo renders.
+@media (max-width: 1007px) {
+  .logo {
+    display: none;
+  }
+}
+@media (min-width: 1008px) {
+  .logoSmall {
+    display: none;
+  }
+}
+
+.sparksCount {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 14px;
+  height: 14px;
+  font-size: 12px;
+  line-height: 14px;
+  background: #dfdfdf;
+  border-radius: 7px;
+  text-align: center;
+  z-index: 1;
+  pointer-events: none;
+}

@@ -1,0 +1,139 @@
+@import "common.scss";
+
+.hazbotButtonWrap {
+  position: relative;
+  display: inline-flex;
+  overflow: visible;             // don't clip the button's pulse box-shadow halo
+}
+
+.hazbotButton {
+  // 122 x 48 per AP-79; reset MUI Button defaults.
+  position: relative;
+  z-index: 1;                    // button sits above the pulse rings
+  min-width: 122px;
+  width: 122px;
+  height: 48px;
+  padding: 0;
+  text-transform: none;
+  // AP-79 default "Button back" (Hazbot Button States artboard): #c1daff fill,
+  // 1.5px solid #797979 inside border, 10px radius. !important: MUI's
+  // emotion-generated base button background/border is injected AFTER this static
+  // SCSS and wins on equal specificity (same source-order battle documented for
+  // .playbackButton min-width in bottom-bar.scss). The border is shared by all
+  // three states (only the fill changes for hover/select).
+  background: #c1daff !important;
+  border: 1.5px solid #797979 !important;
+  border-radius: 10px !important;   // !important: emotion overrides plain radius (renders 9px otherwise)
+
+  .inner {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .avatar {
+    position: relative;            // anchor for the absolutely-stacked layers
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    // Growing from the bottom-center keeps the avatar horizontally centered (no
+    // sideways drift over the label) and pins its bottom edge on the bar baseline
+    // while the head grows up-and-out (the ancestor chain is overflow:visible, so
+    // it isn't clipped). The transition lives here (not only on `.coached`) so both
+    // the open scale-up and the close scale-down animate, and the transform's
+    // `transitionend` (which gates opening the coach mark) fires reliably.
+    transform-origin: bottom center;
+    transition: transform 0.25s;
+    // The coachmarks library returns focus to this anchor (the popover's `element`)
+    // when the coach mark closes, setting tabindex="-1" on it. On a keyboard close
+    // (Escape / Enter on ×/Okay) that programmatic focus would draw a :focus-visible
+    // ring on the robot. The avatar isn't a tab stop — keyboard users reach the real
+    // <button>, which keeps its own ring — so suppress the ring here.
+    &:focus { outline: none; }
+    // Back / Eyes / Blinks are exported as full 48x48 layers sharing one
+    // coordinate space (AP-79), so stack all three at the same origin rather
+    // than centering each independently. A single transform on .avatar scales
+    // all three layers together.
+    svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  .label {
+    margin-left: 3px;
+    font-family: Lato, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 19px;
+    color: #222;
+    text-align: left;
+  }
+
+  // Hover / Select — exact AP-79 "Button back" fills (Hazbot Button States artboard).
+  // !important for the same MUI-emotion source-order reason as the default fill above.
+  &:hover { background: #a4c7f9 !important; }
+  &:active { background: #80aff5 !important; }   // Select / pressed
+}
+
+// Ready: a pulsing box-shadow halo emanating from the button edge. Behavior,
+// width (0 -> 8px spread), and timing (1.75s ease infinite) match the MODA
+// "Update Code" button's pulse-shadow (question-interactives,
+// packages/agent-simulation/.../control-panel.scss) — AP-79 explicitly calls for
+// a pulse "similar to the Update Code button in MODA". Colors are the AP-79
+// Zeplin spec for this story: #0050C4 -> #FFF (the #0050C4 accent fading out to
+// white). Much subtler than a scaling ring; the wrapper stays overflow:visible
+// so the 8px halo is not clipped.
+.hazbotButtonWrap.ready .hazbotButton {
+  animation: hazbotPulse 1.75s ease infinite;
+}
+
+@keyframes hazbotPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(0, 80, 196, 0.5); }    // #0050C4 @ 50%
+  100% { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); } // -> #FFF, faded out
+}
+
+// "Large" state — while the coach-mark feedback panel is open, the wrapper carries
+// the `.coached` class (set from `ui.showHazbotFeedback`). Only the robot avatar
+// scales up and overflows the bar; the button "back" keeps its size, its
+// #c1daff/hover/select fill, and its 1.5px #797979 border. The avatar grows from its
+// bottom-center (transform-origin above) so the robot's feet stay on the bar
+// baseline while the head grows up and out of the (overflow:visible) button — the
+// ancestor chain must stay overflow:visible so the head isn't clipped (see
+// bottom-bar.scss). The coach mark opens only AFTER this transform transition ends
+// (see hazbot-button.tsx) so the popover anchors to the enlarged robot.
+.hazbotButtonWrap.coached .avatar {
+  transform: scale(1.525); // transition is on the base `.avatar` (animates open + close)
+}
+
+// The two faded states, at the one opacity the Zeplin "Hazbot Button States" artboard
+// gives both. "No Hazbot Default" is the walk-through tour running (`.noHazbot`, set
+// once [Show me] launches it): the robot is shown inside the coach mark, so the button
+// drops its own. "Disabled" is the model running (`.runDisabled`): the robot stays,
+// asleep. Both keep the Button back's #c1daff fill, 1.5px #797979 border and 10px
+// radius.
+//
+// The project's MUI theme (src/material-ui-theme.tsx) fades a `disabled` button to 0.25
+// and injects that style after this file, so the disabled override needs the three-class
+// wrapper shape to out-weigh it on specificity: the same source-order battle the fill and
+// border above document, minus the !important. MUI's own Button sets no opacity.
+.hazbotButtonWrap.noHazbot .hazbotButton,
+.hazbotButtonWrap.runDisabled .hazbotButton {
+  opacity: 0.35;
+}
+
+// pointer-events belongs to the tour state alone: it carries no `disabled` attribute to
+// block the click, while MUI already applies pointer-events:none to a disabled button.
+.hazbotButtonWrap.noHazbot .hazbotButton {
+  pointer-events: none;
+}
+
+// `visibility: hidden` (not display:none) preserves the avatar's 48px box so the
+// "Hazbot Analysis" label keeps its position.
+.hazbotButtonWrap.noHazbot .avatar {
+  visibility: hidden;
+}

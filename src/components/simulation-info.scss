@@ -1,0 +1,159 @@
+@import "common.scss";
+
+.simulationInfo {
+  height: 0;
+  width: 80%;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 10px;
+
+  .zone {
+    box-sizing: border-box;
+    width: 170px;
+    height: 60px;
+    // Holds the full 170 when the row is crowded; the container's gap is then a
+    // floor the labels cannot give back.
+    flex-shrink: 0;
+    border-radius: 4px;
+    // The design measures its insets from outside the 1px border, so 7 puts the
+    // title 5px down and leaves row 2 fitting inside 170.
+    padding: 4px 7px 7px;
+    border: solid 1px #ffffff;
+    background-color: $zone1Red;
+    display: flex;
+    flex-direction: column;
+    margin: 10px auto;
+    // Without this the 3D canvas paints over the label.
+    z-index: 2;
+
+    &.zone1 {
+      background-color: $zone1Red;
+    }
+    &.zone2 {
+      background-color: $zone2Blue;
+    }
+    &.zone3 {
+      background-color: $zone3Orange;
+    }
+
+    .titleRow {
+      display: flex;
+      // Centered as a unit, so the center moves with the terrain type's width.
+      justify-content: center;
+      align-items: baseline;
+      gap: 5px;
+      height: 17px;
+      color: $controlText;
+
+      .zoneName, .bullet {
+        font-family: Lato;
+        font-size: 14px;
+        font-weight: bold;
+      }
+      .terrain {
+        font-family: 'Roboto Condensed';
+        font-size: 14px;
+        font-weight: normal;
+      }
+    }
+
+    .conditionsRow {
+      display: flex;
+      align-items: flex-start;
+      // 1 + 7 + 28 + 4 + 48 + 4 + 20 + 4 + 45 + 7 + 1 = 169, so the row fits the
+      // 170 box with the icons at their intrinsic size. Only this row is budget
+      // constrained; the title row keeps the design's 5px.
+      gap: 4px;
+      margin-top: 2px;
+
+      .icon {
+        flex-shrink: 0;
+        // The asset's intrinsic size, which keeps its outline stroke at 1.5px.
+        width: 28px;
+        height: 28px;
+        // Vegetation SVGs ship with both a gray (.dark-outline) and a white
+        // outline rect at the same position; use only the white one here.
+        svg rect:global(.dark-outline) {
+          display: none;
+        }
+        &.droughtIcon {
+          width: 20px;
+        }
+      }
+
+      .name {
+        // Guard: the row keeps only 1px of slack, so any future deficit would
+        // wrap "w Suppr." to a third line the 28px band cannot show.
+        flex-shrink: 0;
+        width: 48px;
+        height: 28px;
+        font-family: 'Roboto Condensed';
+        font-size: 14px;
+        font-weight: normal;
+        line-height: 14px;
+        color: $controlText;
+        // A fixed two-line band: one-line names center in it, two-line names fill it.
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .droughtName {
+        width: 45px;
+      }
+    }
+  }
+
+@keyframes highlight {
+  0% {
+    background: #fff;
+  }
+  15% {
+    background: rgb(255, 158, 158);
+  }
+  100% {
+    background: #fff;
+  }
+}
+
+  .windContainer {
+    box-sizing: border-box;
+    width: $keyAreaWidth;
+    height: $windContainerHeight;
+    position: fixed;
+    top: $windContainerTop;
+    left: $keyAreaLeft;
+    background: $keyAreaBackground;
+    border-radius: $keyAreaBorderRadius;
+    text-align: center;
+    color: $controlText;
+    z-index: 2;
+
+    &.windDidChange {
+      animation: highlight 2s ease-in-out;
+    }
+
+    .windHeader {
+      font-family: Lato;
+      font-size: 14px;
+      font-weight: bold;
+      padding-top: 6px;
+    }
+    .windText {
+      font-family: 'Roboto Condensed';
+      font-size: 14px;
+      font-weight: normal;
+      // Holds "from the WNW" (80.03px), the reading's longest unbreakable run, on one line.
+      // Deliberately independent of $keyAreaWidth: it only has to fit inside it.
+      width: 81px;
+      margin: 5px auto 0;
+    }
+    .windDial {
+      margin: 2px auto 0;
+      width: 59px;
+    }
+  }
+}

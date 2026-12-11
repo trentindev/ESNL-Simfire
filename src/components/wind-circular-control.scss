@@ -1,0 +1,132 @@
+@import "common.scss";
+
+.windContainer {
+  width: 100%;
+  height: 144px;
+  position: relative;
+
+  .controlContainer {
+    position: absolute;
+    left: 52px;
+    top: 8px;
+    width: 143px;
+    height: 143px;
+
+    // Dial is top-anchored (top set inline from WIND_DIAL_TOP) and horizontally
+    // centered, so growing it pushes its center down by half the increase.
+    .dialAnchor {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .windSymbolContainer {
+      width: 142px;
+      height: 142px;
+      position: absolute;
+      border: 0;
+      border-radius: 72px;
+
+      .windSymbol {
+        width: 30px;
+        position: absolute;
+        left: 58px;
+        bottom: 0px;
+      }
+    }
+  }
+
+  .windDirectionKey,
+  .windSpeedKey {
+    position: absolute;
+    width: fit-content;
+    padding: 2px 5px;
+    font-family: Lato;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: normal;
+    text-align: center;
+    color: $controlText;
+    border-radius: 4px; // Zeplin "Label back" slight rounding
+    background-color: rgba(255, 255, 255, 0.75); // 75% white fill; text stays fully opaque
+  }
+
+  .windDirectionKey {
+    left: 7px;
+    top: 15px;
+    white-space: pre-line; // renders the "Wind\nDirection" two-line label
+  }
+
+  .windSpeedKey {
+    left: 202px;
+    top: 36px; // dropped ~9px to match Zeplin (designer: "drop this section down a little")
+  }
+
+  .windText {
+    position: absolute;
+    left: 205px;
+    top: 62px; // dropped with the Wind Speed section (see .windSpeedKey)
+    width: 80px;             // fit "from the WSW" (~73px) on one line; centered on the slider (center x=245)
+    white-space: pre-line;   // honor the explicit break: "{speed} MPH" / "from the {DIR}" — speed digits never add a 3rd line
+    font-family: 'Roboto Condensed';
+    font-size: 13px;
+    font-weight: normal;
+    font-stretch: condensed;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+    text-align: center;
+    color: $controlText;
+  }
+
+  .windSliderControls {
+    position: absolute;
+    left: 199px;
+    top: 93px; // dropped with the Wind Speed section (see .windSpeedKey)
+    width: 92px;
+
+    .markLabel {
+      font-family: 'Roboto Condensed';
+      font-size: 13px;
+      color: $controlText;
+
+      &:global(.MuiSlider-markLabelActive) {
+        font-weight: 500;
+      }
+    }
+
+    .rail {
+      height: 1px;
+      opacity: 1;
+      background-color: $controlGray;
+    }
+
+    .mark {
+      width: 2px;
+      height: 2px;
+      border-radius: 2px;
+      border: solid 1px $controlGray;
+      background-color: #d8d8d8;
+    }
+
+    .thumb {
+      width: 22px;
+      height: 22px;
+      background-image: url("../assets/slider-thumb-small.svg");
+      background-size: 140%;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: none;
+      cursor: grab;
+
+      &:hover {
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+      }
+
+      &:active, &:global(.Mui-active), &:global(.Mui-focusVisible) {
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 1);
+        cursor: grabbing;
+      }
+    }
+  }
+}

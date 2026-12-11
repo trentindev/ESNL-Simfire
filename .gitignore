@@ -1,0 +1,16 @@
+coverage
+dist
+top-test
+node_modules
+.yalc
+yalc.lock
+npm-error.log
+.DS_Store
+cypress/screenshots/
+cypress/downloads/
+tmp/
+.playwright-mcp/
+
+# Editors
+.idea
+

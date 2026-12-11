@@ -1,0 +1,182 @@
+@import "common.scss";
+
+.zone{
+  flex: 0 0 auto; // fixed-width tiles, centered as a group (don't stretch to fill)
+  /* flex options for children */
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  font-family: Lato;
+  height: 108px;
+  padding: 4px 0; // no horizontal padding so adjacent zone tiles touch
+  cursor: pointer;
+
+  &.twoZone{ width: 128px; }   // Zeplin: 120px terrain image + 4px white frame each side
+  &.threeZone{ width: 88px; }  // Zeplin: 80px terrain image + 4px white frame each side
+
+  & + &{ margin-left: -4px; }  // overlap the shared 4px frames so the pair meets in a single white band (Zeplin)
+
+  // A selected zone has no hover state (radio-group behavior) — gate hover on :not(.selected).
+  // Readonly recap thumbnails (.fixed, wind screen) are non-interactive, so exclude them too.
+  &:not(.selected):not(.fixed):hover{
+    .terrainPreview{
+      border: solid 4px rgba(255,255,255,0.5);  // 50% white frame on hover
+      .terrainLayers {
+        opacity: 75%;
+      }
+      .zoneLabelBorder{
+        padding: 4px;             // 50% white frame around the pill on hover (Zeplin "Label Highlight" at 50%)
+        background-color: rgba(255, 255, 255, 0.5);
+        border-radius: 8px;
+      }
+    }
+  }
+
+  &.selected{
+    .terrainPreview{
+      border: solid 4px #ffffff;
+      .terrainLayers {
+        opacity: 100%;
+      }
+      .zoneLabelBorder{
+        padding: 4px;             // 4px white frame around the pill, selected zone only (Zeplin "Label Highlight")
+        background-color: #ffffff;
+        border-radius: 8px;
+      }
+    }
+  }
+
+  .terrainPreview{
+    box-sizing: border-box; // keep the 4px frame inside the tile so the terrain image is 120x100 (Zeplin) and not zoom-cropped
+    width: 100%;
+    height: 100%;
+    border: solid 4px transparent;
+    position: relative;
+    cursor: pointer; // set on the label itself; a <label> wrapping a control won't inherit the parent's pointer
+
+    // Holds the terrain image and the vegetation texture at one opacity so the two
+    // always read as one picture.
+    .terrainLayers{
+      position: absolute;
+      inset: 0;
+      opacity: 50%;
+    }
+
+    // The art is a neutral gray relief and the drought color arrives as an inline
+    // background-color (zone-selector.tsx); multiplying the two is what gives the
+    // thumbnail its color. A blend mode reaches only this element's own background
+    // layers, so .riverOverlay below stays untinted, which is how the board draws it.
+    .terrainImage{
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-blend-mode: multiply;
+    }
+
+    .vegetationTexture{
+      position: absolute;
+      inset: 0;
+      // Tiled by the MASK, not by a background: this layer carries no background
+      // image, so a background-size on it is inert and nothing repeats.
+      mask-repeat: repeat;
+      mask-size: 112.5px 112.5px; // the board's authored tile scale, both layouts
+    }
+
+    .riverOverlay{
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+
+    .vegetationPreview{
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      width: 26px;
+      height: 26px;
+      border: 1px solid #ffffff;
+      background-color: #ffffff;
+      opacity: 60%;
+      &.right{
+        left: auto;
+        right: 6px;
+      }
+      &.mid{
+        left: 26px;
+      }
+      svg{
+        width: 100%;
+        height: 100%;
+      }
+      // Veg icons ship with both a gray (.dark-outline) and white (.white-outline)
+      // outline rect; over the terrain thumbnail show only the white one.
+      svg rect:global(.dark-outline){
+        display: none;
+      }
+    }
+
+    .zoneLabelBorder{
+      position: absolute;
+      top: 7px;
+      left: 50%;
+      transform: translate(-50%, -50%); // straddle a point 7px below the tile's top edge per Zeplin
+      z-index: 2;
+    }
+
+    .zoneLabel{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: 59px;              // Zeplin "Label back" 59x24
+      height: 24px;
+      font-family: Lato;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: normal;
+      white-space: nowrap;
+      color: $controlText;
+      border-radius: 4px;
+      border: 1px solid #797979; // Zeplin: 1px inside border on the pill
+      background-color: #ffffff;
+
+      &.zone1{ background-color: #ffd8fa; }
+      &.zone2{ background-color: #d6ecff; }
+      &.zone3{ background-color: #ffe8cd; }
+    }
+
+    .noZoneLabelBorder {
+      border: none !important;
+    }
+
+    .zoneOption{
+      display: none;
+    }
+
+    &:active{
+      border: solid 4px #ffffff;
+    }
+  }
+
+  &.selected, &:hover{
+    .vegetationPreview {
+      opacity: 100%;
+    }
+  }
+
+  &.fixed{
+    cursor: default;
+    .terrainPreview{
+      cursor: default; // readonly recap (wind screen) — non-interactive
+      pointer-events: none; // don't react to clicks: no :active highlight border, no zone-change handler
+      .terrainLayers{
+        opacity: 100%; // recap shows the terrain at full strength, not the 50% edit-screen fade
+      }
+    }
+  }
+}
