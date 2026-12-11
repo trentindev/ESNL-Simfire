@@ -1,0 +1,28 @@
+# Intégration continue : à chaque envoi sur GitHub, on vérifie la qualité du code (lint)
+# et on lance les tests automatiques. Le résultat s'affiche dans l'onglet « Actions » du dépôt
+# et dans le badge du README.
+name: Vérifications
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-et-tests:
+    runs-on: ubuntu-latest
+    env:
+      # Le navigateur de test Cypress (code d'origine, plus utilisé) n'est pas téléchargé.
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # .npmrc contient legacy-peer-deps=true : npm ci installe les mêmes versions qu'en local.
+      - run: npm ci
+      - name: Lint (ESLint)
+        run: npm run lint
+      - name: Tests (Jest)
+        run: npm test -- --ci

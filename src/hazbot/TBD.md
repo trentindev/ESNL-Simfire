@@ -5,7 +5,7 @@ from the validation status in
 [docs/hazbot-validation/localhost-urls.md](../../docs/hazbot-validation/localhost-urls.md),
 TBD markers in the generated rule-set modules, stubbed impls in
 [wildfire/](wildfire/), and the WM-10 spec under
-[specs/WM-10-hazbot-analysis-engine/](../../specs/WM-10-hazbot-analysis-engine/).
+[docs/origine/specs/WM-10-hazbot-analysis-engine/](../../docs/origine/specs/WM-10-hazbot-analysis-engine/).
 
 The substrate (engine + parser + sidebar + provider/hook) is feature-complete
 for what WM-10 scoped; everything below is either content-shaped (sheet authors
@@ -193,7 +193,7 @@ top of the substrate, not part of WM-10.
   that consumes `dsl-grammar.md` as fixture data would close the gap.
 - **`APP_RULES_VERSION` discipline.** Bumped by hand in
   [wildfire/rules-version.ts](wildfire/rules-version.ts) per the policy
-  in [docs/hazbot-update-workflow.md](../../docs/hazbot-update-workflow.md#L137).
+  in [docs/origine/hazbot-update-workflow.md](../../docs/origine/hazbot-update-workflow.md#L137).
   CI doesn't enforce "if `src/hazbot/rule-sets/*.ts` changed in a PR, this
   constant must change." A pre-merge check would catch the obvious miss.
 - **`EXCLUDED_TABS` lives in two places.** `scripts/extract-impl.js` has the

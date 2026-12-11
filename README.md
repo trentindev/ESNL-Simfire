@@ -1,5 +1,7 @@
 # Projet école ESNL : simulation pédagogique d'un feu de forêt à Geloux (Landes)
 
+[![Vérifications](https://github.com/trentindev/ESNL-Simfire/actions/workflows/verifications.yml/badge.svg)](https://github.com/trentindev/ESNL-Simfire/actions/workflows/verifications.yml)
+
 > **Projet école, à but uniquement pédagogique.**
 > Ce dépôt est un projet de démonstration de l'ESNL (École Supérieure du Numérique des Landes), destiné à l'école
 > pour des études de cas avec les élèves et pour les journées portes ouvertes. Les scénarios affichés sont fictifs et
@@ -11,7 +13,8 @@ Geloux et de ses alentours (10 km x 14 km, du bourg jusqu'à la Midouze), afin d
 d'un développeur : on modifie le code, la carte change sous les yeux du public.
 
 Ce projet est une adaptation de [wildfire-model](https://github.com/concord-consortium/wildfire-model)
-(Concord Consortium, licence MIT). Le README d'origine est conservé dans [docs/origine](docs/origine/README-wildfire-model.md).
+(Concord Consortium, licence MIT). Le README d'origine et les fichiers du projet d'origine qui ne servent pas à la démo (tests Cypress, historique,
+spécifications) sont conservés dans [docs/origine](docs/origine/LISEZMOI.md).
 
 ## Ce que l'on peut montrer
 
@@ -95,7 +98,7 @@ Repères : bourg de Geloux (5 ; 9), Saint-Martin-d'Oney (4,9 ; 3,2).
 | T | Tempête (vent à 80 km/h pendant 20 s) |
 | C | Canicule (sécheresse sévère pendant 25 s) |
 | Espace | Pause / reprise |
-| R | Recommencer |
+| R | (Re)Lancer l'incendie : remet la carte à zéro et rallume le départ choisi (comme le bouton) |
 | B | Mode boucle (scénario automatique) |
 | L | Coupe-feu à la souris : un clic pour le départ, un clic pour l'arrivée (L à nouveau pour quitter) |
 | A | Allumer un feu à chaque clic sur la carte (A à nouveau pour quitter) |
@@ -107,6 +110,31 @@ Repères : bourg de Geloux (5 ; 9), Saint-Martin-d'Oney (4,9 ; 3,2).
 TypeScript, React 18, Three.js (react-three-fiber), MobX, Sass, webpack, Jest. Le moteur de propagation, hérité du
 projet d'origine, s'appuie sur le modèle de Rothermel, la formule de référence pour la vitesse de propagation d'un feu
 de végétation, appliqué ici sur une grille de cellules de 50 m.
+
+## Organisation du code Geloux
+
+| Fichier | Rôle |
+|---|---|
+| `src/geloux/demo.ts` | Panneau de réglages d'apparence (ouvert dans l'IDE pendant la démo) |
+| `src/geloux/en-direct/reglages.ts`, `meteo-api.json` | Réglages appliqués sans recharger la page |
+| `src/geloux/en-direct/appliquer.ts`, `appliquer-reglages.ts` | Rechargement à chaud et application des seuls réglages modifiés |
+| `src/geloux/effets.ts` | Effets de la démo (orage sec, tempête, coupe-feux, relance...) |
+| `src/geloux/outils-carte.ts` | Fonctions de calcul sur la grille (allumer, tracer un coupe-feu, longueur, vent) |
+| `src/geloux/depart-memorise.ts` | Mémorisation du départ de feu dans le navigateur |
+| `src/components/geloux/` | Bandeaux, mini-interface, analyse IA, mini-carte |
+| `src/components/view-3d/geloux-carte.tsx` | Couches de la carte (rivières, routes, noms) |
+
+## Qualité du code et limites connues
+
+À chaque envoi sur GitHub, une intégration continue (GitHub Actions) lance le lint et les 1 249 tests hérités du
+projet d'origine (badge en haut de page).
+
+Limites assumées pour une démo :
+
+- le code propre à Geloux n'a pas de tests automatiques dédiés ; il est vérifié à la main avant chaque salon ;
+- `npm audit` signale des vulnérabilités dans les dépendances, surtout dans l'outillage de compilation (Babel
+  notamment). Elles ne sont pas corrigées volontairement : l'application tourne uniquement en local, sans données
+  personnelles ni accès extérieur, et une mise à jour massive risquerait de casser la démo.
 
 ## Données réelles
 

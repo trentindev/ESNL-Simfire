@@ -6,7 +6,8 @@ import { DEMO } from "./demo";
 import type { Secheresse } from "./en-direct/reglages";
 import geo from "./donnees-geo.json";
 
-export const KM_EN_PIEDS = 3280.84;
+export const PIEDS_PAR_METRE = 3.28084;
+export const KM_EN_PIEDS = 1000 * PIEDS_PAR_METRE;
 export const KMH_EN_MPH = 1 / 1.609344;
 // Le modèle d'origine atténue le vent (facteur 0,2) : on garde ce réglage, documenté par ses auteurs.
 export const WIND_SCALE_FACTOR = 0.2;
@@ -37,7 +38,7 @@ export const gelouxPreset = (): Partial<ISimulationConfig> => {
     gridWidth: 200,
     elevation: "data/geloux/relief.png",
     // Le noir du relief vaut l'altitude mini, le blanc l'altitude maxi : on encode l'écart réel.
-    heightmapMaxElevation: (altiMax - altiMin) * 3.28084,
+    heightmapMaxElevation: (altiMax - altiMin) * PIEDS_PAR_METRE,
     verticalExaggeration: DEMO.relief.exageration,
     zoneIndex: "data/geloux/vegetation.png",
     unburntIslands: "data/geloux/non-combustible.png",

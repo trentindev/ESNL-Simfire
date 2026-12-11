@@ -13,7 +13,7 @@ import { createRoot } from "react-dom/client";
 import { AppComponent } from "./components/app";
 import { ThemeProvider } from "@mui/material/styles";
 import { createStores } from "./models/stores";
-import { initEffets } from "./geloux/effets";
+import { EffetsStore, initEffets } from "./geloux/effets";
 import { initEnDirect } from "./geloux/en-direct/appliquer";
 import { initInteractiveState } from "./interactive-state";
 import hurricanesTheme from "./material-ui-theme";
@@ -21,10 +21,15 @@ import hurricanesTheme from "./material-ui-theme";
 // Disable mobx strict mode. Make v6 compatible with v4/v5 that was not enforcing strict mode by default.
 configure({ enforceActions: "never", safeDescriptors: false });
 
+// window.effets est typé : la console du navigateur peut piloter la démo (ex. window.effets.orageSec()).
+declare global {
+  interface Window { effets: EffetsStore }
+}
+
 const stores = createStores();
 // Effets de la démo Geloux (orage sec, pare-feux...), accessibles aussi depuis la console : window.effets
-(window as any).effets = initEffets(stores.simulation);
-if (stores.simulation.config.modeGeloux) initEnDirect((window as any).effets);
+window.effets = initEffets(stores.simulation);
+if (stores.simulation.config.modeGeloux) initEnDirect(window.effets);
 initInteractiveState(stores);
 
 const container = document.getElementById("app");

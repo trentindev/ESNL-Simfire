@@ -7,7 +7,7 @@ import { FireState } from "../../models/cell";
 import { DEMO } from "../../geloux/demo";
 import { getEffets } from "../../geloux/effets";
 import { DroughtLevel, droughtDisplayLabels } from "../../types";
-import { KMH_EN_MPH } from "../../geloux/preset";
+import { KMH_EN_MPH, PIEDS_PAR_METRE } from "../../geloux/preset";
 import geo from "../../geloux/donnees-geo.json";
 import { COULEURS_SECHERESSE, PanneauPilotage, TEXTE_SECHERESSE } from "./panneau";
 import { AnalyseIA } from "./analyse-ia";
@@ -58,7 +58,7 @@ export const GelouxHud = observer(function GelouxHud() {
 
   // Surface brûlée : chaque cellule fait 50 m x 50 m.
   void sim.cellsStateFlag; // abonnement aux changements d'état des cellules
-  const cellM = sim.config.cellSize / 3.28084;
+  const cellM = sim.config.cellSize / PIEDS_PAR_METRE;
   const haParCellule = cellM * cellM / 10000;
   let touchees = 0, enFeu = 0;
   sim.cells.forEach(c => {

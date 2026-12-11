@@ -141,7 +141,7 @@ export class Annotation implements IChartAnnotation {
       };
     }
 
-    if (this.dashArray && this.dashArray.length) {
+    if (this.dashArray?.length) {
       formatted.borderDash = this.dashArray;
     }
 
@@ -151,10 +151,6 @@ export class Annotation implements IChartAnnotation {
     }
 
     if (this.expandLabel) {
-      const expand = (val: boolean) => () => {
-        this.setShowingExpandLabel(val);
-        // this.chartInstance.update();
-      };
       formatted.onMouseenter = () => this.setShowingExpandLabel(true);
       formatted.onMouseleave = () => this.setShowingExpandLabel(false);
       formatted.onClick = () => this.setShowingExpandLabel(!this.showingExpandLabel);

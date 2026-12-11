@@ -17,7 +17,7 @@
     "testRegex": "(/__tests__/.*|(\\.|/)(test|spec))\\.(jsx?|tsx?)$",
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/cypress/"
+      "/docs/"
     ],
     "coveragePathIgnorePatterns": [
       "/node_modules/",
@@ -45,11 +45,11 @@
     "build:top-test": "cross-env DEPLOY_PATH=specific/release/ webpack --mode production --devtool false --output-path top-test/specific/release && cp top-test/specific/release/index-top.html top-test/",
     "serve:top-test": "npx http-server top-test",
     "clean": "rimraf dist",
-    "lint": "eslint \"./src/**/*.{js,jsx,ts,tsx}\" \"./cypress/**/*.{js,jsx,ts,tsx}\"",
-    "lint:build": "eslint -c \".eslintrc.build.js\" \"./src/**/*.{js,jsx,ts,tsx}\" \"./cypress/**/*.{js,jsx,ts,tsx}\"",
-    "lint:fix": "eslint --fix \"./src/**/*.{js,jsx,ts,tsx}\" \"./cypress/**/*.{js,jsx,ts,tsx}\"",
-    "lint:style": "eslint -c \".eslintrc.style.js\" \"./src/**/*.{js,jsx,ts,tsx}\" \"./cypress/**/*.{js,jsx,ts,tsx}\"",
-    "lint:style:fix": "eslint -c \".eslintrc.style.js\" \"./src/**/*.{js,jsx,ts,tsx}\" \"./cypress/**/*.{js,jsx,ts,tsx}\"",
+    "lint": "eslint \"./src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:build": "eslint -c \".eslintrc.build.js\" \"./src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:fix": "eslint --fix \"./src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:style": "eslint -c \".eslintrc.style.js\" \"./src/**/*.{js,jsx,ts,tsx}\"",
+    "lint:style:fix": "eslint -c \".eslintrc.style.js\" \"./src/**/*.{js,jsx,ts,tsx}\"",
     "generate-hazbot-tour-data": "node scripts/generate-hazbot-tour-data.js",
     "test": "jest",
     "test:all": "npm-run-all build test start",
@@ -57,9 +57,7 @@
     "test:debug": "node --nolazy --inspect-brk ./node_modules/.bin/jest --runInBand --no-cache",
     "test:watch": "jest --watch",
     "test:coverage:watch": "jest --coverage --watch",
-    "test:cypress": "cypress run",
-    "test:cypress:open": "cypress open",
-    "test:full": "npm-run-all test test:cypress"
+    "test:full": "npm-run-all lint test"
   },
   "author": "Projet pédagogique ESNL (adaptation) ; Concord Consortium (projet d'origine)",
   "license": "MIT",

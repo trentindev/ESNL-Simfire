@@ -11,12 +11,10 @@ import { ChartDataModel } from "../charts/models/chart-data";
 const chartColor0 = "#e85bd4";
 const chartColor1 = "#2b95f0";
 const chartColor2 = "#df7800";
-const borderDash0 = [];
 const borderDash1 = [5, 5];
 const borderDash2 = [10, 5];
 
 const defaultMaxPoints = 20;
-const defaultMaxA1 = 20;
 const defaultInitialMaxA1 = 20;
 const defaultDownsampleMaxLength = 200;
 const defaultDownsampleGrowWindow = 40;
@@ -59,7 +57,7 @@ const buildEventAnnotation = (kind: AnnotationEventKind, hour: number, actionOrd
 });
 
 export const Graph = observer(function WrappedComponent() {
-  const { simulation, chartStore, ui } = useStores();
+  const { simulation, chartStore } = useStores();
 
   // A restored run draws its saved graph, so the effects that build the graph live skip it.
   useEffect(() => {
@@ -69,6 +67,8 @@ export const Graph = observer(function WrappedComponent() {
         buildEventAnnotation(FIRE_LINE_EVENT, simulation.timeInHours, simulation.fireLineActionOrder)
       );
     }
+  // Volontaire : l'effet ne doit se déclencher que sur ce changement précis (code d'origine Concord).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simulation.lastFireLineTimestamp]);
 
   useEffect(() => {
@@ -77,6 +77,8 @@ export const Graph = observer(function WrappedComponent() {
         buildEventAnnotation(HELITACK_EVENT, simulation.timeInHours, simulation.helitackActionOrder)
       );
     }
+  // Volontaire : l'effet ne doit se déclencher que sur ce changement précis (code d'origine Concord).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simulation.lastHelitackTimestamp]);
 
   useEffect(() => {
@@ -94,6 +96,8 @@ export const Graph = observer(function WrappedComponent() {
         }
       }
     }
+  // Volontaire : l'effet ne doit se déclencher que sur ce changement précis (code d'origine Concord).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simulation.dataReady]);
 
   useEffect(() => {
@@ -103,6 +107,8 @@ export const Graph = observer(function WrappedComponent() {
         updateChartData(i);
       }
     }
+  // Volontaire : l'effet ne doit se déclencher que sur ce changement précis (code d'origine Concord).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simulation.timeInHours]);
 
   useEffect(() => {

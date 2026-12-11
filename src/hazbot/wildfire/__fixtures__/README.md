@@ -1,7 +1,7 @@
 # Hazbot replay fixtures
 
 These files pin the engine's classification output for ruleset 25 against a
-representative event scenario. See [requirements R18c](../../../../specs/WM-10-hazbot-temporal-variables/requirements.md)
+representative event scenario. See [requirements R18c](../../../../docs/origine/specs/WM-10-hazbot-temporal-variables/requirements.md)
 for the full contract.
 
 ## Regeneration

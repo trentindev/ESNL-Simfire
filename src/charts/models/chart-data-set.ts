@@ -170,10 +170,10 @@ export class ChartDataSet implements IChartDataSet {
     // tick, which is visually annoying, so instead we downsample up to MAX_TOTAL_POINTS - GROW_WINDOW, and
     // then add on the remainder as-is, and then downsample again when we grow past our window
     const { downsampleMaxLength: max, downsampleGrowWindow: growWindow } = this;
-    if (this.downsample && points.length > (max! - growWindow!)) {
-      const tailLength = points.length % growWindow!;
+    if (this.downsample && max !== undefined && growWindow !== undefined && points.length > (max - growWindow)) {
+      const tailLength = points.length % growWindow;
       const dataToSample = this.dataPoints.slice(0, points.length - tailLength);
-      const sampledData = downsample(dataToSample, (max! - growWindow!));
+      const sampledData = downsample(dataToSample, (max - growWindow));
       points = tailLength ? sampledData.concat(points.slice(-tailLength)) : sampledData;
     }
     return points;

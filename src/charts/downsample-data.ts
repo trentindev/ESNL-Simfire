@@ -1,4 +1,4 @@
-import { DataPoint } from "./models/chart-data-set";
+import type { DataPoint } from "./models/chart-data-set";
 
 /**
  * Downsample using Largest Triangle, One Bucket method.

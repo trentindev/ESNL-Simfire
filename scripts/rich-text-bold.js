@@ -2,7 +2,7 @@
 // them as markdown `**…**`. `read-excel-file` (used by extract-hazbot-sheets.js)
 // exposes only flattened cell *values* and drops run formatting, so the Feedback
 // Tables sheet's bolded key words (**Restart**, **Setup**, **Wind Direction**, …)
-// would otherwise be lost. See docs/hazbot-update-workflow.md, "text bolding".
+// would otherwise be lost. See docs/origine/hazbot-update-workflow.md, "text bolding".
 //
 // xlsx stores each distinct string once in xl/sharedStrings.xml. A bolded cell
 // references a `<si>` made of `<r>` runs, each with its own `<rPr>` (run props);

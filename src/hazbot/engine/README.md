@@ -17,11 +17,11 @@ Host-app-agnostic rule-matching engine. Today it lives in-tree under
   under [parser/](parser/) implements it.
 - **Stability contract** — Req 20 in the spec covers semver policy. The
   "API baseline note" in
-  [specs/WM-10-hazbot-analysis-engine/implementation.md](../../../specs/WM-10-hazbot-analysis-engine/implementation.md)
+  [specs/WM-10-hazbot-analysis-engine/implementation.md](../../../docs/origine/specs/WM-10-hazbot-analysis-engine/implementation.md)
   covers field-by-field versioning rules for `FactorVariableImpl` /
   `SimPropImpl`.
 - **Full requirements** —
-  [specs/WM-10-hazbot-analysis-engine/requirements.md](../../../specs/WM-10-hazbot-analysis-engine/requirements.md).
+  [specs/WM-10-hazbot-analysis-engine/requirements.md](../../../docs/origine/specs/WM-10-hazbot-analysis-engine/requirements.md).
 - **Wildfire bridge** as a worked example —
   [../wildfire/](../wildfire/). Shows the `translate`, factor-variable, and
   sim-prop shapes a host app needs to provide.
@@ -41,7 +41,7 @@ barrel — see TBD §8 for the `package.json#exports` plan.
 
 A *temporal variable* is an engine-maintained projection that folds logged
 state-change events into a value trail per reading. See
-[WM-10 spec](../../../specs/WM-10-hazbot-temporal-variables/requirements.md)
+[WM-10 spec](../../../docs/origine/specs/WM-10-hazbot-temporal-variables/requirements.md)
 for the full design.
 
 A temporal variable is declared bridge-side via `TemporalVariableImpl<V>`:
@@ -145,7 +145,7 @@ Substrate version: [version.ts](version.ts) (today `0.0.1`).
 
 Host-app rules version: [../wildfire/rules-version.ts](../wildfire/rules-version.ts)
 (today `1`). Bumped per the policy in
-[docs/hazbot-update-workflow.md §7](../../../docs/hazbot-update-workflow.md#7-bump-app_rules_version).
+[docs/origine/hazbot-update-workflow.md §7](../../../docs/origine/hazbot-update-workflow.md#7-bump-app_rules_version).
 
 ---
 

@@ -4,6 +4,9 @@ import { observer, inject } from "mobx-react";
 import { ChartDataModel } from "../models/chart-data";
 import { ChartOptions } from "chart.js";
 import * as ChartAnnotation from "chartjs-plugin-annotation";
+
+// Le plugin chartjs-plugin-annotation (v0.5) ajoute l'option « annotation », absente des types de chart.js 2.
+type OptionsAvecAnnotations = ChartOptions & { annotation?: Record<string, unknown> };
 import { ChartColors } from "../models/chart-data-set";
 import { hexToRGBValue } from "../utils";
 import { LineChartControls } from "./line-chart-controls";
@@ -30,7 +33,7 @@ const legendPlugin = {
   },
   afterDraw(chart: any) {
     const legend = chart.legend;
-    if (!legend || !legend.legendHitBoxes) {
+    if (!legend?.legendHitBoxes) {
       return;
     }
     const ctx = chart.ctx;
@@ -242,7 +245,7 @@ export class LineChart extends BaseComponent<ILineProps, ILineState> {
       key } = this.props;
     const chartDisplay = lineData(chart);
     const minMaxValues = chart.minMaxAll;
-    const options: ChartOptions = { ...defaultOptions, title: {
+    const options: OptionsAvecAnnotations = { ...defaultOptions, title: {
         // title is rendered as HTML below so it can be centered over the panel, not the plot area
         display: false
       },
@@ -256,7 +259,7 @@ export class LineChart extends BaseComponent<ILineProps, ILineState> {
             fontSize: 14,
             fontColor: "#434343",
             padding: 1,
-            userCallback: axisLabelA2Function
+            callback: axisLabelA2Function
           },
           scaleLabel: {
             display: !!chart.axisLabelA2,
@@ -286,7 +289,7 @@ export class LineChart extends BaseComponent<ILineProps, ILineState> {
             fontFamily: chartFont,
             fontSize: 14,
             fontColor: "#434343",
-            userCallback: axisLabelA1Function
+            callback: axisLabelA1Function
           },
           scaleLabel: {
             display: !!chart.axisLabelA1,

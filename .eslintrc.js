@@ -124,21 +124,6 @@ module.exports = {
         "@typescript-eslint/no-var-requires": "off"
       }
     },
-    { // rules specific to Cypress tests
-      files: ["cypress/**"],
-      env: {
-        node: true,
-        "cypress/globals": true
-      },
-      plugins: ["cypress"],
-      extends: ["plugin:cypress/recommended"],
-      rules: {
-        "@typescript-eslint/no-require-imports": "off",
-        "@typescript-eslint/no-non-null-assertion": "off",
-        "@typescript-eslint/no-var-requires": "off",
-        "cypress/no-unnecessary-waiting": "off"
-      }
-    },
     { // eslint configs
       files: [".eslintrc*.js"],
       env: {

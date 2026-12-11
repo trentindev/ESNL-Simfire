@@ -12,7 +12,7 @@ export const TOUCHES: Record<string, string> = {
   T: "Tempête",
   C: "Canicule",
   Espace: "Pause / reprise",
-  R: "Recommencer",
+  R: "(Re)Lancer l'incendie",
   B: "Mode boucle",
   L: "Tracer un coupe-feu à la souris",
   A: "Allumer un feu à la souris",
@@ -44,7 +44,7 @@ export const useGelouxPilotage = () => {
     if (!actif) return;
     const actions: Record<string, () => void> = {
       f: effets.departDeFeu, o: effets.orageSec, p: effets.pareFeux, t: effets.tempete, c: effets.canicule,
-      " ": effets.pauseOuReprise, r: effets.recommencer, b: effets.basculerBoucle, h: effets.basculerBarreOutils,
+      " ": effets.pauseOuReprise, r: effets.relancer, b: effets.basculerBoucle, h: effets.basculerBarreOutils,
       l: effets.basculerModeCoupeFeu, a: effets.basculerModeAllumer, i: effets.basculerPanneau,
     };
     const surTouche = (e: KeyboardEvent) => {

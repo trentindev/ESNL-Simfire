@@ -5,13 +5,13 @@ import React from "react";
 import geo from "../../geloux/donnees-geo.json";
 import zone from "../../geloux/analyse-zone-reference.json";
 import { DEMO } from "../../geloux/demo";
-import { KM_EN_PIEDS } from "../../geloux/preset";
+import { KM_EN_PIEDS, PIEDS_PAR_METRE } from "../../geloux/preset";
 import css from "./mini-carte.scss";
 
 const L = 32800, H = 45920;                       // dimensions du modèle en pieds
 const DEPART = DEMO.departsDeFeu[0];              // départ de feu de référence (km)
 const RAYON_PISTES = DEMO.effets.pareFeux.rayonKm * KM_EN_PIEDS;
-const COUPURE = { x: 4.5 * KM_EN_PIEDS, y0: 7 * KM_EN_PIEDS, y1: 14 * KM_EN_PIEDS, largeur: 150 * 3.28084 };
+const COUPURE = { x: 4.5 * KM_EN_PIEDS, y0: 7 * KM_EN_PIEDS, y1: 14 * KM_EN_PIEDS, largeur: 150 * PIEDS_PAR_METRE };
 
 const chemin = (l: number[][]) => l.map((p, i) => `${i ? "L" : "M"}${p[0]} ${H - p[1]}`).join(" ");
 const centre = [DEPART.x * KM_EN_PIEDS, DEPART.y * KM_EN_PIEDS];

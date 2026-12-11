@@ -16,7 +16,7 @@ const { renderPlaybook } = require("./playbook-impl");
 const { ruleSets } = require("../src/hazbot/rule-sets");
 const { parse } = require("../src/hazbot/engine/parser");
 
-const outputDir = path.resolve(__dirname, "../docs/hazbot-validation");
+const outputDir = path.resolve(__dirname, "../docs/origine/hazbot-validation");
 fs.mkdirSync(outputDir, { recursive: true });
 
 let count = 0;

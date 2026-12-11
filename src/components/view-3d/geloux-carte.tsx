@@ -43,11 +43,11 @@ const Couche = ({ points, couleur, epaisseur, opacite = 1, pointilles = false }:
 );
 
 // En mode souris (touches L et A), les étiquettes laissent passer les clics vers la carte.
-let traversable = false;
-
-const Etiquette = ({ sim, x, y, texte, classe, info }: {
+// observer : l'étiquette se redessine seule quand le mode souris change.
+const Etiquette = observer(function Etiquette({ sim, x, y, texte, classe, info }: {
   sim: SimulationModel; x: number; y: number; texte: string; classe: string; info?: string;
-}) => {
+}) {
+  const traversable = getEffets().modeSouris !== null;
   const fx = x * sim.config.modelWidth, fy = y * sim.config.modelHeight;
   const z = sim.cellAt(fx, fy).baseElevation * elevationToViewUnit(sim) + 0.004;
   const r = ftToViewUnit(sim);
@@ -59,7 +59,7 @@ const Etiquette = ({ sim, x, y, texte, classe, info }: {
       </div>
     </Html>
   );
-};
+});
 
 // Lieux mis en avant, avec un nom lisible pour le public.
 const LIEUX_AFFICHES: Record<string, string> = {
@@ -86,7 +86,6 @@ const hameauxEspaces = (() => {
 export const GelouxCarte = observer(function GelouxCarte() {
   const { simulation: sim } = useStores();
   const effets = getEffets();
-  traversable = effets.modeSouris !== null;
   const carte = DEMO.carte;
   const pret = sim.dataReady;
 

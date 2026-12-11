@@ -1,16 +1,14 @@
-// Applique à chaud les réglages en direct (reglages.ts) et la météo (meteo-api.json).
+// Branche les fichiers du dossier en-direct/ (reglages.ts, meteo-api.json) sur la démo.
 // Grâce au remplacement de modules à chaud de webpack, enregistrer l'un de ces deux fichiers
-// met à jour la simulation SANS recharger la page.
+// met à jour la simulation SANS recharger la page. Ces deux fichiers ne doivent être importés
+// nulle part ailleurs : sinon webpack rechargerait la page entière.
 import { EffetsStore } from "../effets";
+import { IMeteoApi, ReglagesEnDirect } from "./appliquer-reglages";
 import type { REGLAGES as TypeReglages } from "./reglages";
 
 // Fournis par webpack à l'exécution (format de modules CommonJS du projet).
 declare const module: { hot?: { accept: (deps: string[], cb: () => void) => void } };
 declare const require: (chemin: string) => any;
-
-export interface IMeteoApi {
-  current: { time: string; wind_speed_10m: number; wind_direction_10m: number };
-}
 
 const lire = () => ({
   reglages: require("./reglages").REGLAGES as typeof TypeReglages,
@@ -18,12 +16,17 @@ const lire = () => ({
 });
 
 export const initEnDirect = (effets: EffetsStore) => {
+  const enDirect = new ReglagesEnDirect();
+  effets.ecouteurs = {
+    surRemiseAZero: () => enDirect.oublierFoyers(),
+    surEffacementCoupeFeux: () => enDirect.oublierCoupeFeux(),
+  };
   const { reglages, meteo } = lire();
-  effets.appliquerEnDirect(reglages, meteo, false);
+  enDirect.appliquer(effets, reglages, meteo, false);
   if (module.hot) {
     module.hot.accept(["./reglages", "./meteo-api.json"], () => {
       const maj = lire();
-      effets.appliquerEnDirect(maj.reglages, maj.meteo, true);
+      enDirect.appliquer(effets, maj.reglages, maj.meteo, true);
     });
   }
 };

@@ -48,7 +48,7 @@ export class LineChartControls extends BaseComponent<IChartControlProps, IChartC
   };
 
   public render() {
-    const { chartData, isPlaying } = this.props;
+    const { chartData } = this.props;
     const { scrubberPosition, scrubberMin, scrubberMax } = this.state;
     const pos = scrubberPosition ? scrubberPosition : 0;
     const timelineVisible = chartData.maxPoints && chartData.maxPoints > 0 &&
