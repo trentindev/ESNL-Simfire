@@ -115,6 +115,10 @@ export const GelouxHud = observer(function GelouxHud() {
         </div>
       }
       {effets.boucleActive && <div className={css.pastilleBoucle}>Boucle</div>}
+      {effets.modeSouris &&
+        <div className={css.pastilleSouris}>
+          {effets.modeSouris === "coupeFeu" ? "Clic : tracer un coupe-feu" : "Clic : allumer un feu"}
+        </div>}
       <div className={`${css.flash} ${flash ? css.flashActif : ""}`} />
     </div>
   );

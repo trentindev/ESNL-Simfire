@@ -7,6 +7,12 @@ import { DroughtLevel, Vegetation } from "../types";
 import { getGridIndexForLocation } from "../models/utils/grid-utils";
 import { DEMO } from "./demo";
 import { KM_EN_PIEDS, KMH_EN_MPH, WIND_SCALE_FACTOR, kmEnPieds, secheresseVersNiveau } from "./preset";
+import type { REGLAGES as TypeReglages, TypeVegetation } from "./en-direct/reglages";
+import type { IMeteoApi } from "./en-direct/appliquer";
+
+const VEGETATION: Record<TypeVegetation, Vegetation> = {
+  pinede: Vegetation.Forest, lande: Vegetation.Shrub, cultures: Vegetation.Grass,
+};
 import geo from "./donnees-geo.json";
 
 export interface IEclair { x: number; y: number; id: number; } // position en pieds
@@ -20,6 +26,15 @@ export class EffetsStore {
   @observable public barreOutils = false;
   @observable public tempeteEnCours = false;
   @observable public caniculeEnCours = false;
+  @observable public modeSouris: "coupeFeu" | "allumer" | null = null;
+  @observable public pointCoupeFeu: [number, number] | null = null;
+
+  // Valeurs de référence, venant des réglages en direct (le vent vient de l'« API météo »).
+  private ventDeBase = { speed: 0, direction: 270 };
+  private secheresseDeBase: DroughtLevel = DroughtLevel.MediumDrought;
+  private coupeFeuxCode: number[][][] = [];      // tracés du fichier reglages.ts (en pieds)
+  private coupeFeuxSouris: number[][][] = [];    // tracés à la souris (en pieds)
+  private foyersAllumes = new Set<string>();
 
   private simulation: SimulationModel;
   private minuteurs: number[] = [];
@@ -149,16 +164,14 @@ export class EffetsStore {
   }
 
   @action.bound public tempete() {
-    const sim = this.simulation;
     if (this.tempeteEnCours) return;
     const { ventKmh, dureeS } = DEMO.effets.tempete;
-    const avant = { speed: sim.wind.speed, direction: sim.wind.direction };
     this.tempeteEnCours = true;
-    this.regler(ventKmh * KMH_EN_MPH * WIND_SCALE_FACTOR, avant.direction);
+    this.regler(ventKmh * KMH_EN_MPH * WIND_SCALE_FACTOR, this.ventDeBase.direction);
     this.afficherBandeau("Tempête", `Vent à ${ventKmh} km/h`, 7);
     this.plusTard(action(() => {
-      this.regler(avant.speed, avant.direction);
       this.tempeteEnCours = false;
+      this.regler(this.ventDeBase.speed, this.ventDeBase.direction);
     }), dureeS * 1000);
   }
 
@@ -166,14 +179,13 @@ export class EffetsStore {
     const sim = this.simulation;
     if (this.caniculeEnCours) return;
     this.caniculeEnCours = true;
-    const avant = sim.zones.map(z => z.droughtLevel);
     sim.zones.forEach(z => { z.droughtLevel = DroughtLevel.SevereDrought; });
     sim.updateCellsStateFlag();
     this.afficherBandeau("Canicule", "Sécheresse sévère", 7);
     this.plusTard(action(() => {
-      sim.zones.forEach((z, i) => { z.droughtLevel = avant[i]; });
-      sim.updateCellsStateFlag();
       this.caniculeEnCours = false;
+      sim.zones.forEach(z => { z.droughtLevel = this.secheresseDeBase; });
+      sim.updateCellsStateFlag();
     }), DEMO.effets.canicule.dureeS * 1000);
   }
 
@@ -186,11 +198,16 @@ export class EffetsStore {
     this.bandeau = null;
     this.tempeteEnCours = false;
     this.caniculeEnCours = false;
+    this.modeSouris = null;
+    this.pointCoupeFeu = null;
+    this.coupeFeuxSouris = [];
+    this.foyersAllumes.clear();
     sim.restart();
-    const niveau = secheresseVersNiveau[DEMO.meteo.secheresse];
-    sim.zones.forEach(z => { z.droughtLevel = niveau; });
+    sim.zones.forEach(z => { z.droughtLevel = this.secheresseDeBase; });
     sim.sparks.length = 0;
-    this.regler(DEMO.meteo.ventKmh * KMH_EN_MPH * WIND_SCALE_FACTOR, DEMO.meteo.ventVenantDe);
+    this.regler(this.ventDeBase.speed, this.ventDeBase.direction);
+    // Les coupe-feux écrits dans le code sont reconstruits après la remise à zéro.
+    this.coupeFeuxCode.forEach(l => this.tracerPareFeu(l));
     sim.updateCellsStateFlag();
   }
 
@@ -204,6 +221,98 @@ export class EffetsStore {
   @action.bound public basculerBoucle() {
     this.boucleActive = !this.boucleActive;
     this.afficherBandeau("Mode boucle", this.boucleActive ? "Activé" : "Désactivé", 3);
+  }
+
+  // ------------------------------------------------------------------ réglages en direct
+  @action.bound public appliquerEnDirect(r: typeof TypeReglages, meteo: IMeteoApi, enCours: boolean) {
+    const sim = this.simulation;
+    const changements: string[] = [];
+
+    // Vent, lu dans la réponse de l'API météo (km/h et degrés d'où vient le vent).
+    const vent = {
+      speed: meteo.current.wind_speed_10m * KMH_EN_MPH * WIND_SCALE_FACTOR,
+      direction: ((meteo.current.wind_direction_10m % 360) + 360) % 360,
+    };
+    if (vent.speed !== this.ventDeBase.speed || vent.direction !== this.ventDeBase.direction) changements.push("vent");
+    this.ventDeBase = vent;
+    if (!this.tempeteEnCours) this.regler(vent.speed, vent.direction);
+
+    // Vitesse d'écoulement du temps.
+    if (sim.multiplicateurVitesse !== r.vitesseSimulation) changements.push("vitesse");
+    sim.multiplicateurVitesse = r.vitesseSimulation;
+
+    // Végétation de chaque zone (0 pinède, 1 landes, 2 cultures sur la carte réelle).
+    const voulues = [r.vegetation.zonePinede, r.vegetation.zoneLande, r.vegetation.zoneCultures].map(v => VEGETATION[v]);
+    sim.zones.forEach((z, i) => {
+      if (voulues[i] !== undefined && z.vegetation !== voulues[i]) { z.vegetation = voulues[i]; changements.push("végétation"); }
+    });
+
+    // Sécheresse.
+    const niveau = secheresseVersNiveau[r.secheresse];
+    if (niveau !== undefined && niveau !== this.secheresseDeBase) changements.push("sécheresse");
+    if (niveau !== undefined) this.secheresseDeBase = niveau;
+    if (!this.caniculeEnCours) sim.zones.forEach(z => { z.droughtLevel = this.secheresseDeBase; });
+
+    // Coupe-feux du code : on efface les anciens tracés, puis on trace les nouveaux.
+    const nouveaux = r.coupeFeux.map(c => [kmEnPieds({ x: c.de[0], y: c.de[1] }), kmEnPieds({ x: c.a[0], y: c.a[1] })]);
+    if (JSON.stringify(nouveaux) !== JSON.stringify(this.coupeFeuxCode)) changements.push("coupe-feux");
+    this.coupeFeuxCode = nouveaux;
+    if (sim.dataReady) this.reconstruirePareFeux();
+
+    // Nouveaux foyers : chacun n'est allumé qu'une fois.
+    r.nouveauxFoyers.forEach(f => {
+      const cle = `${f.x};${f.y}`;
+      if (this.foyersAllumes.has(cle) || !sim.dataReady) return;
+      this.foyersAllumes.add(cle);
+      this.allumer(...kmEnPieds(f));
+      this.lancer();
+      changements.push("foyer");
+    });
+
+    sim.updateCellsStateFlag();
+    if (enCours) {
+      const liste = Array.from(new Set(changements));
+      this.afficherBandeau("Code modifié", liste.length ? `${liste.join(", ")} : appliqué sans rechargement` : "Appliqué sans rechargement", 6);
+    }
+  }
+
+  // Recalcule toutes les bandes de pare-feu : pistes DFCI (touche P), code, souris.
+  private reconstruirePareFeux() {
+    const sim = this.simulation;
+    sim.cells.forEach(c => { c.isPareFeu = false; });
+    [...this.pistesOuvertes, ...this.coupeFeuxCode, ...this.coupeFeuxSouris].forEach(l => this.tracerPareFeu(l));
+  }
+
+  // ------------------------------------------------------------------ souris
+  @action.bound public basculerModeCoupeFeu() {
+    this.modeSouris = this.modeSouris === "coupeFeu" ? null : "coupeFeu";
+    this.pointCoupeFeu = null;
+    if (this.modeSouris) this.afficherBandeau("Coupe-feu", "Cliquer le départ puis l'arrivée", 5);
+  }
+
+  @action.bound public basculerModeAllumer() {
+    this.modeSouris = this.modeSouris === "allumer" ? null : "allumer";
+    if (this.modeSouris) this.afficherBandeau("Allumer", "Cliquer sur la carte", 4);
+  }
+
+  @action.bound public clicCarte(x: number, y: number) {
+    const sim = this.simulation;
+    if (this.modeSouris === "allumer") {
+      this.allumer(x, y);
+      this.lancer();
+      return;
+    }
+    if (this.modeSouris === "coupeFeu") {
+      if (!this.pointCoupeFeu) {
+        this.pointCoupeFeu = [x, y];
+        return;
+      }
+      const trace = [this.pointCoupeFeu, [x, y]];
+      this.coupeFeuxSouris.push(trace);
+      this.tracerPareFeu(trace);
+      this.pointCoupeFeu = null;
+      sim.updateCellsStateFlag();
+    }
   }
 
   // ------------------------------------------------------------------ mesures

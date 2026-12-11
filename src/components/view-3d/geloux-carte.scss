@@ -44,6 +44,7 @@
 
 // Infobulle affichée au survol de la souris (Laurent donne les explications à l'oral).
 .survolable { pointer-events: auto; cursor: help; position: relative; }
+.survolable.traversable { pointer-events: none; }
 .infobulle {
   display: none;
   position: absolute;

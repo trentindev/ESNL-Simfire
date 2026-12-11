@@ -133,8 +133,11 @@ export class SimulationModel {
     return this.dataReady && this.sparks.length > 0;
   }
 
+  // Démo Geloux : multiplicateur libre (0,5, 1 ou 3) fixé par les réglages en direct.
+  @observable public multiplicateurVitesse: number | null = null;
+
   @computed public get speedMultiplier() {
-    return SPEEDS[this.speedIndex].multiplier;
+    return this.multiplicateurVitesse ?? SPEEDS[this.speedIndex].multiplier;
   }
 
   @computed public get speedLabel() {

@@ -2,7 +2,8 @@
 // et des données géographiques réelles extraites par scripts/geloux/extraire-donnees.py.
 import type { ISimulationConfig } from "../config";
 import { DroughtLevel, TerrainType, Vegetation } from "../types";
-import { DEMO, Secheresse } from "./demo";
+import { DEMO } from "./demo";
+import type { Secheresse } from "./en-direct/reglages";
 import geo from "./donnees-geo.json";
 
 export const KM_EN_PIEDS = 3280.84;
@@ -26,7 +27,8 @@ export const kmEnPieds = (p: { x: number; y: number }): [number, number] =>
   [p.x * KM_EN_PIEDS, p.y * KM_EN_PIEDS];
 
 export const gelouxPreset = (): Partial<ISimulationConfig> => {
-  const niveau = secheresseVersNiveau[DEMO.meteo.secheresse];
+  // Valeurs de départ : remplacées dès le lancement par les réglages en direct (dossier en-direct/).
+  const niveau = DroughtLevel.MediumDrought;
   const altiMin = geo.emprise.altitudeMinM, altiMax = geo.emprise.altitudeMaxM;
   return {
     modeGeloux: true,
@@ -49,8 +51,8 @@ export const gelouxPreset = (): Partial<ISimulationConfig> => {
       { terrainType: TerrainType.Plains, vegetation: Vegetation.Grass, droughtLevel: niveau },
     ],
     sparks: DEMO.departsDeFeu.map(kmEnPieds),
-    windSpeed: DEMO.meteo.ventKmh * KMH_EN_MPH * WIND_SCALE_FACTOR,
-    windDirection: DEMO.meteo.ventVenantDe,
+    windSpeed: 0,
+    windDirection: 270,
     windScaleFactor: WIND_SCALE_FACTOR,
     modelDayInSeconds: DEMO.secondesParJourSimule,
     towns: [],

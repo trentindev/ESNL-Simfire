@@ -19,7 +19,9 @@ Ce projet est une adaptation de [wildfire-model](https://github.com/concord-cons
   ruisseaux, limite communale et localités ;
 - la propagation du feu selon la végétation, la sécheresse, le vent et la pente ;
 - des effets déclenchés au clavier (orage sec, pare-feux, tempête, canicule) ;
-- la modification du code en direct dans VS Code, avec rechargement automatique ;
+- la modification du code en direct dans VS Code : vent, vitesse, végétation, sécheresse, coupe-feux et
+  départs de feu changent pendant que le feu brûle, sans recharger la page ;
+- le tracé d'un coupe-feu ou l'allumage d'un feu à la souris ;
 - les tests automatisés lancés dans le terminal.
 
 ## Installation (une seule fois, avec une connexion Internet)
@@ -50,9 +52,24 @@ Ouvrir ensuite http://localhost:8080 dans le navigateur, puis passer en plein é
 
 ## Modifier le code en direct
 
-Le fichier `src/geloux/demo.ts` regroupe tous les réglages, commentés en français : vent, sécheresse, couleurs,
-exagération du relief, inclinaison de la caméra, départs de feu, éléments affichés et scénario du mode boucle.
-Chaque enregistrement (Ctrl+S) recompile l'application et recharge la page en une à deux secondes.
+Deux familles de réglages, commentés en français.
+
+Réglages en direct, appliqués sans recharger la page (le feu continue de brûler), dans `src/geloux/en-direct/` :
+
+| Fichier | Ce que l'on y change |
+|---|---|
+| `meteo-api.json` | Le vent : `wind_speed_10m` (km/h) et `wind_direction_10m` (degrés d'où vient le vent : 0 nord, 90 est, 180 sud, 270 ouest) |
+| `reglages.ts` | `vitesseSimulation` (0.5, 1 ou 3), végétation de chaque zone (`"pinede"`, `"lande"`, `"cultures"`), `secheresse` (`"aucune"`, `"legere"`, `"moyenne"`, `"severe"`), `coupeFeux` (tracés de point à point, en km) et `nouveauxFoyers` (en km) |
+
+Le fichier `meteo-api.json` reprend le format de réponse de l'API publique Open-Meteo, mais c'est une réponse
+enregistrée et modifiable à la main : l'application n'appelle aucun service en ligne. Chaque enregistrement
+(Ctrl+S) est appliqué en une à deux secondes et un bandeau « Code modifié » le signale à l'écran.
+
+Réglages d'apparence, appliqués avec un rechargement de la page, dans `src/geloux/demo.ts` : couleurs, exagération
+du relief, inclinaison de la caméra, départ de feu initial, éléments affichés et scénario du mode boucle.
+
+Positions : en kilomètres depuis le coin sud-ouest de la carte (x vers l'est, de 0 à 10 ; y vers le nord, de 0 à 14).
+Repères : bourg de Geloux (5 ; 9), Saint-Martin-d'Oney (4,9 ; 3,2).
 
 ## Touches du clavier (dans la fenêtre de l'application)
 
@@ -66,6 +83,8 @@ Chaque enregistrement (Ctrl+S) recompile l'application et recharge la page en un
 | Espace | Pause / reprise |
 | R | Recommencer |
 | B | Mode boucle (scénario automatique) |
+| L | Coupe-feu à la souris : un clic pour le départ, un clic pour l'arrivée (L à nouveau pour quitter) |
+| A | Allumer un feu à chaque clic sur la carte (A à nouveau pour quitter) |
 | H | Afficher la barre d'outils d'origine |
 
 ## Pile technique

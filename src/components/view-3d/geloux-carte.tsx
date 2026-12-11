@@ -41,6 +41,9 @@ const Couche = ({ points, couleur, epaisseur, opacite = 1, pointilles = false }:
   />
 );
 
+// En mode souris (touches L et A), les étiquettes laissent passer les clics vers la carte.
+let traversable = false;
+
 const Etiquette = ({ sim, x, y, texte, classe, info }: {
   sim: SimulationModel; x: number; y: number; texte: string; classe: string; info?: string;
 }) => {
@@ -49,7 +52,7 @@ const Etiquette = ({ sim, x, y, texte, classe, info }: {
   const r = ftToViewUnit(sim);
   return (
     <Html position={[fx * r, fy * r, z]} center={false} zIndexRange={[20, 10]} className={css.ancre}>
-      <div className={`${classe} ${css.survolable}`}>
+      <div className={`${classe} ${css.survolable} ${traversable ? css.traversable : ""}`}>
         <span className={css.nom}>{texte}</span>
         {info && <span className={css.infobulle}>{info}</span>}
       </div>
@@ -82,6 +85,7 @@ const hameauxEspaces = (() => {
 export const GelouxCarte = observer(function GelouxCarte() {
   const { simulation: sim } = useStores();
   const effets = getEffets();
+  traversable = effets.modeSouris !== null;
   const carte = DEMO.carte;
   const pret = sim.dataReady;
 
@@ -135,6 +139,9 @@ export const GelouxCarte = observer(function GelouxCarte() {
           info={c.name === "La Midouze" ? "Affluent de l'Adour" : undefined} />
       )}
 
+      {effets.pointCoupeFeu &&
+        <Etiquette sim={sim} x={effets.pointCoupeFeu[0] / sim.config.modelWidth}
+          y={effets.pointCoupeFeu[1] / sim.config.modelHeight} texte="Départ du coupe-feu" classe={css.village} />}
       {effets.eclairs.map(e => {
         const x = e.x * r, y = e.y * r, z0 = sim.cellAt(e.x, e.y).baseElevation * rz;
         // Éclair en zigzag, du ciel jusqu'au point d'impact.

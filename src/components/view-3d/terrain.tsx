@@ -6,6 +6,7 @@ import { BufferAttribute } from "three";
 import { SimulationModel } from "../../models/simulation";
 import { getGridIndexForLocation } from "../../models/utils/grid-utils";
 import { couleurCelluleGeloux } from "../../geloux/couleurs";
+import { useGelouxClicInteraction } from "./use-geloux-clic-interaction";
 import { elevationToViewUnit, PLANE_WIDTH, planeHeight } from "./helpers";
 import { observer } from "mobx-react";
 import { useStores } from "../../use-stores";
@@ -346,6 +347,7 @@ export const Terrain = observer(forwardRef<THREE.Mesh>(function WrappedComponent
   }, [cellData, simulation, simulation.cellsStateFlag]);
 
   const interactions: InteractionHandler[] = [
+    useGelouxClicInteraction(),
     usePlaceSparkInteraction(),
     useDrawFireLineInteraction(),
     useShowCoordsInteraction(),

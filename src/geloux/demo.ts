@@ -7,9 +7,11 @@
  *  Chaque modification enregistrée (Ctrl+S) recompile l'application et
  *  recharge la simulation en une ou deux secondes.
  *
- *  Idées de modifications spectaculaires :
- *    - passer meteo.ventKmh de 20 à 90 ;
- *    - passer meteo.secheresse de "legere" à "severe" ;
+ *  Pour modifier SANS recharger (le feu continue de brûler), utiliser le
+ *  dossier en-direct/ : reglages.ts (vitesse, végétation, sécheresse,
+ *  coupe-feux, foyers) et meteo-api.json (vent, venant de l'API météo).
+ *
+ *  Idées de modifications spectaculaires dans ce fichier :
  *    - changer couleurs.pinede en "#8e44ad" (forêt violette) ;
  *    - passer relief.exageration de 1 (réalité) à 40 ;
  *    - ajouter un départ de feu dans departsDeFeu.
@@ -21,19 +23,14 @@
  * ============================================================================
  */
 
-export type Secheresse = "aucune" | "legere" | "moyenne" | "severe";
+export type { Secheresse } from "./en-direct/reglages";
 
 export const DEMO = {
   // ---------------------------------------------------------------- Textes
   titre: "Commune de geloux",
   sousTitre: "Projet école ESNL : simulation pédagogique d'un feu de forêt",
 
-  // ---------------------------------------------------------------- Météo
-  meteo: {
-    ventKmh: 25,            // vitesse du vent en km/h
-    ventVenantDe: 270,      // d'où vient le vent, en degrés : 0 nord, 90 est, 180 sud, 270 ouest (océan)
-    secheresse: "moyenne" as Secheresse,
-  },
+  // Le vent et la sécheresse se règlent dans en-direct/ (sans rechargement).
 
   // ---------------------------------------------------------------- Départs de feu au lancement
   departsDeFeu: [
@@ -55,7 +52,7 @@ export const DEMO = {
     feu: "#ff3b00",
     braise: "#ffb000",
     brule: "#262626",
-    pareFeu: "#f2e3b3",     // sable landais mis à nu par les engins
+    pareFeu: "#fffaf0",     // sable clair mis à nu par les engins (bien distinct des cultures)
   },
 
   // ---------------------------------------------------------------- Relief
@@ -79,6 +76,7 @@ export const DEMO = {
     ruisseaux: true,
     villages: true,
     hameaux: true,
+    vent: true,             // traînées animées dans le sens du vent
     lieux: true,
   },
 
