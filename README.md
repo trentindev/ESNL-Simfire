@@ -24,7 +24,7 @@ Ce projet est une adaptation de [wildfire-model](https://github.com/concord-cons
 - une mini-interface de pilotage : cadran de direction du vent en degrés, curseur de force, sélecteur de
   sécheresse, affichage des flèches de vent et des noms de lieux, tracé et effacement des coupe-feux (avec leur
   longueur totale affichée), choix du départ du feu à la souris (mémorisé dans le stockage du navigateur,
-  bouton « Départ d'origine » pour revenir à celui de `demo.ts`), bouton « Relancer l'incendie » sans
+  bouton « Départ d'origine » pour revenir à celui de `demo.ts`), bouton « (Re)Lancer l'incendie » sans
   rechargement de la page. La colonne de gauche se réduit automatiquement si l'écran n'est pas assez haut ;
 - le tracé d'un coupe-feu ou l'allumage d'un feu à la souris ;
 - un bouton « Analyse IA » (prototype en cours de développement) qui affiche les axes d'effort prioritaires

@@ -9,7 +9,7 @@ import { getEffets } from "../../geloux/effets";
 import { DroughtLevel, droughtDisplayLabels } from "../../types";
 import { KMH_EN_MPH } from "../../geloux/preset";
 import geo from "../../geloux/donnees-geo.json";
-import { COULEURS_SECHERESSE, PanneauPilotage } from "./panneau";
+import { COULEURS_SECHERESSE, PanneauPilotage, TEXTE_SECHERESSE } from "./panneau";
 import { AnalyseIA } from "./analyse-ia";
 import css from "./hud.scss";
 
@@ -68,7 +68,8 @@ export const GelouxHud = observer(function GelouxHud() {
   const ha = touchees * haParCellule;
   const heures = Math.floor(sim.time / 60), minutes = Math.floor(sim.time % 60);
   const ventKmh = sim.wind.speed / sim.config.windScaleFactor / KMH_EN_MPH;
-  const secheresse = sim.zones[0] ? droughtDisplayLabels[sim.zones[0].droughtLevel] : "";
+  const niveauSecheresse = sim.zones[0]?.droughtLevel ?? DroughtLevel.MediumDrought;
+  const secheresse = droughtDisplayLabels[niveauSecheresse];
   const charte = { "--principale": DEMO.charte.couleurPrincipale, "--accent": DEMO.charte.couleurAccent } as React.CSSProperties;
 
   return (
@@ -102,7 +103,7 @@ export const GelouxHud = observer(function GelouxHud() {
           <div className={css.etiquette}>Végétation</div>
           <div className={css.valeurMoyenne}>
             <span className={css.pastilleSecheresse}
-              style={{ background: COULEURS_SECHERESSE[sim.zones[0]?.droughtLevel ?? DroughtLevel.MediumDrought] }}>{secheresse}
+              style={{ background: COULEURS_SECHERESSE[niveauSecheresse], color: TEXTE_SECHERESSE[niveauSecheresse] }}>{secheresse}
             </span>
           </div>
         </div>

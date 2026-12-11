@@ -13,10 +13,18 @@ const CENTRE = TAILLE / 2;
 const RAYON = 54;
 const PAS_DEGRES = 5;
 const VENT_MAX_KMH = 100;
-// Couleur de chaque niveau, du bleu au noir : case sélectionnée et tuile Végétation.
+// Couleur de chaque niveau, de la végétation verte à la végétation desséchée :
+// case sélectionnée et tuile Végétation.
 export const COULEURS_SECHERESSE: Record<DroughtLevel, string> = {
-  [DroughtLevel.NoDrought]: "#1e88e5", [DroughtLevel.MildDrought]: "#1a5aa8",
-  [DroughtLevel.MediumDrought]: "#14305e", [DroughtLevel.SevereDrought]: "#000000",
+  [DroughtLevel.NoDrought]: "#2e9e44",      // vert
+  [DroughtLevel.MildDrought]: "#a4c639",    // vert-jaune
+  [DroughtLevel.MediumDrought]: "#8b5a2b",  // marron
+  [DroughtLevel.SevereDrought]: "#3b2314",  // marron très foncé
+};
+// Texte foncé sur le vert-jaune, trop clair pour un texte blanc ; blanc ailleurs.
+export const TEXTE_SECHERESSE: Record<DroughtLevel, string> = {
+  [DroughtLevel.NoDrought]: "#fff", [DroughtLevel.MildDrought]: "#1b2a0a",
+  [DroughtLevel.MediumDrought]: "#fff", [DroughtLevel.SevereDrought]: "#fff",
 };
 const SECHERESSES: [DroughtLevel, string, string][] = [
   [DroughtLevel.NoDrought, "Aucune", COULEURS_SECHERESSE[DroughtLevel.NoDrought]],
@@ -125,7 +133,8 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
           const actif = effets.secheresseDeBase === niveau;
           return (
             <Bouton key={nom} actif={actif} onClick={() => effets.reglerSecheresse(niveau)}
-              style={actif ? { background: couleur, borderColor: niveau === DroughtLevel.SevereDrought ? "#fff" : couleur } : undefined}>
+              style={actif ? { background: couleur, color: TEXTE_SECHERESSE[niveau],
+                borderColor: niveau === DroughtLevel.SevereDrought ? "#fff" : couleur } : undefined}>
               {nom}
             </Bouton>
           );
@@ -152,7 +161,7 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
         </Bouton>
       </div>
       <div className={`${css.boutons} ${css.ligneSuivante}`}>
-        <Bouton onClick={effets.relancer} classe={css.avecIcone}><IconeFlamme />Relancer l&apos;incendie</Bouton>
+        <Bouton onClick={effets.relancer} classe={css.avecIcone}><IconeFlamme />(Re)Lancer l&apos;incendie</Bouton>
         <Bouton actif={effets.analyseOuverte} onClick={effets.basculerAnalyse} classe={`${css.avecIcone} ${css.ia}`}>
           <IconeIA />Analyse IA
         </Bouton>

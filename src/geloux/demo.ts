@@ -36,7 +36,7 @@ export const DEMO = {
   departsDeFeu: [
     { x: 2.5, y: 11.5 },    // en forêt, au nord-ouest du bourg
   ],
-  demarrageAutomatique: true, // la simulation démarre seule à chaque rechargement
+  demarrageAutomatique: false, // true : le feu part seul au chargement ; false : bouton « (Re)Lancer l'incendie »
 
   // ---------------------------------------------------------------- Rythme
   // Durée réelle, en secondes, d'une journée simulée. Plus petit = feu plus rapide à l'écran.

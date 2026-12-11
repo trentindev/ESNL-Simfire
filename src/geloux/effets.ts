@@ -414,7 +414,7 @@ export class EffetsStore {
       this.departChoisi = { x: Math.round(x / KM_EN_PIEDS * 100) / 100, y: Math.round(y / KM_EN_PIEDS * 100) / 100 };
       ecrireDepart(this.departChoisi);
       this.modeSouris = null;
-      this.afficherBandeau("Nouveau départ", "Enregistré : cliquer sur Relancer", 5);
+      this.afficherBandeau("Nouveau départ", "Enregistré : cliquer sur (Re)Lancer", 5);
       return;
     }
     if (this.modeSouris === "allumer") {
