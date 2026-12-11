@@ -13,10 +13,28 @@ const CENTRE = TAILLE / 2;
 const RAYON = 54;
 const PAS_DEGRES = 5;
 const VENT_MAX_KMH = 100;
-const SECHERESSES: [DroughtLevel, string][] = [
-  [DroughtLevel.NoDrought, "Aucune"], [DroughtLevel.MildDrought, "Légère"],
-  [DroughtLevel.MediumDrought, "Moyenne"], [DroughtLevel.SevereDrought, "Sévère"],
+// Couleur de chaque niveau, du bleu au noir, visible seulement sur la case sélectionnée.
+const SECHERESSES: [DroughtLevel, string, string][] = [
+  [DroughtLevel.NoDrought, "Aucune", "#1e88e5"], [DroughtLevel.MildDrought, "Légère", "#1a5aa8"],
+  [DroughtLevel.MediumDrought, "Moyenne", "#14305e"], [DroughtLevel.SevereDrought, "Sévère", "#000000"],
 ];
+
+// Icônes dessinées en SVG (aucune ressource externe).
+const IconeFlamme = () => (
+  <svg className={css.icone} viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#ffd23f"
+      d={"M12 2c1 3.5-1.5 5.2-2.8 7.4C7.8 11.8 7 13.5 7 15.5 7 19 9.2 22 12 22s5-3 5-6.5" +
+        "c0-2.6-1.3-4.4-2.3-5.6-.3 1.6-1 2.6-2 3.1.6-3.6-.2-7.9-.7-11z"} />
+    <path fill="#ff3b00" d="M12 22c-1.7 0-3-1.6-3-3.6 0-1.6.9-2.7 1.8-3.8.2 1 .7 1.6 1.4 1.9-.2-1.5.4-3 1.2-4 .7 1.4 1.6 2.9 1.6 5.2 0 2.5-1.3 4.3-3 4.3z" />
+  </svg>
+);
+const IconeIA = () => (
+  <svg className={css.icone} viewBox="0 0 24 24" aria-hidden="true" fill="#fff">
+    <path d="M10 2l1.6 4.9L16.5 8.5l-4.9 1.6L10 15l-1.6-4.9L3.5 8.5l4.9-1.6z" />
+    <path d="M18 12l.9 2.6 2.6.9-2.6.9L18 19l-.9-2.6-2.6-.9 2.6-.9z" />
+    <path d="M6 16l.6 1.7 1.7.6-1.7.6L6 20.6l-.6-1.7-1.7-.6 1.7-.6z" />
+  </svg>
+);
 const POINTS_CARDINAUX = [["N", 0], ["E", 90], ["S", 180], ["O", 270]] as const;
 
 // Position sur le cadran d'un angle en degrés (0 = nord, sens des aiguilles d'une montre).
@@ -64,9 +82,12 @@ const Cadran = observer(function Cadran() {
   );
 });
 
-const Bouton = ({ actif, onClick, children }: { actif?: boolean; onClick: () => void; children: React.ReactNode }) => (
+const Bouton = ({ actif, onClick, children, classe, style }: {
+  actif?: boolean; onClick: () => void; children: React.ReactNode; classe?: string; style?: React.CSSProperties;
+}) => (
   // preventDefault évite que le bouton garde le focus (sinon la barre d'espace le redéclencherait).
-  <button className={`${css.bouton} ${actif ? css.actif : ""}`} onMouseDown={e => e.preventDefault()} onClick={onClick}>
+  <button className={`${css.bouton} ${actif ? css.actif : ""} ${classe ?? ""}`} style={style}
+    onMouseDown={e => e.preventDefault()} onClick={onClick}>
     {children}
   </button>
 );
@@ -94,8 +115,15 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
 
       <div className={css.titre}>Sécheresse</div>
       <div className={`${css.boutons} ${css.serres}`}>
-        {SECHERESSES.map(([niveau, nom]) =>
-          <Bouton key={nom} actif={effets.secheresseDeBase === niveau} onClick={() => effets.reglerSecheresse(niveau)}>{nom}</Bouton>)}
+        {SECHERESSES.map(([niveau, nom, couleur]) => {
+          const actif = effets.secheresseDeBase === niveau;
+          return (
+            <Bouton key={nom} actif={actif} onClick={() => effets.reglerSecheresse(niveau)}
+              style={actif ? { background: couleur, borderColor: niveau === DroughtLevel.SevereDrought ? "#fff" : couleur } : undefined}>
+              {nom}
+            </Bouton>
+          );
+        })}
       </div>
 
       <div className={css.titre}>Affichage</div>
@@ -112,8 +140,16 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
 
       <div className={css.titre}>Incendie</div>
       <div className={css.boutons}>
-        <Bouton onClick={effets.relancer}>Relancer l&apos;incendie</Bouton>
-        <Bouton actif={effets.analyseOuverte} onClick={effets.basculerAnalyse}>Analyse IA</Bouton>
+        <Bouton actif={effets.modeSouris === "depart"} onClick={effets.basculerModeDepart}>Choisir le départ</Bouton>
+        <Bouton actif={false} onClick={effets.departOrigine}
+          classe={effets.departChoisi ? "" : css.inactif}>Départ d&apos;origine
+        </Bouton>
+      </div>
+      <div className={`${css.boutons} ${css.ligneSuivante}`}>
+        <Bouton onClick={effets.relancer} classe={css.avecIcone}><IconeFlamme />Relancer l&apos;incendie</Bouton>
+        <Bouton actif={effets.analyseOuverte} onClick={effets.basculerAnalyse} classe={`${css.avecIcone} ${css.ia}`}>
+          <IconeIA />Analyse IA
+        </Bouton>
       </div>
     </div>
   );

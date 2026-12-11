@@ -30,6 +30,16 @@
 .curseur { width: 100%; margin: 6px 0 2px; accent-color: var(--accent); cursor: pointer; }
 
 .boutons { display: flex; gap: 8px; }
+.ligneSuivante { margin-top: 8px; }
+.avecIcone { display: flex; align-items: center; justify-content: center; gap: 6px; text-align: left; line-height: 1.15; }
+.icone { width: 22px; height: 22px; flex: none; }
+.inactif { opacity: 0.4; }
+// Bouton d'analyse IA : violet, pour attirer l'attention.
+.bouton.ia {
+  background: linear-gradient(135deg, #7b3fe4, #b04fd8);
+  border-color: #c18cff;
+  &.actif { background: linear-gradient(135deg, #5a22c0, #8f2fbf); border-color: #fff; }
+}
 .serres { gap: 5px; .bouton { padding: 6px 2px; font-size: 13px; } }
 .bouton {
   flex: 1;

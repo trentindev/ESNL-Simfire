@@ -15,6 +15,20 @@ const VEGETATION: Record<TypeVegetation, Vegetation> = {
 };
 import geo from "./donnees-geo.json";
 
+// Départ de feu choisi à la souris, mémorisé dans le stockage du navigateur (localStorage).
+const CLE_DEPART = "geloux.depart";
+const lireDepart = (): { x: number; y: number } | null => {
+  try {
+    const d = JSON.parse(window.localStorage.getItem(CLE_DEPART) ?? "null");
+    return d && typeof d.x === "number" && typeof d.y === "number" ? d : null;
+  } catch { return null; }
+};
+const ecrireDepart = (d: { x: number; y: number } | null) => {
+  try {
+    if (d) window.localStorage.setItem(CLE_DEPART, JSON.stringify(d)); else window.localStorage.removeItem(CLE_DEPART);
+  } catch { /* stockage indisponible : le départ ne sera simplement pas mémorisé */ }
+};
+
 export interface IEclair { x: number; y: number; id: number; } // position en pieds
 
 export class EffetsStore {
@@ -26,7 +40,8 @@ export class EffetsStore {
   @observable public barreOutils = false;
   @observable public tempeteEnCours = false;
   @observable public caniculeEnCours = false;
-  @observable public modeSouris: "coupeFeu" | "allumer" | null = null;
+  @observable public modeSouris: "coupeFeu" | "allumer" | "depart" | null = null;
+  @observable public departChoisi: { x: number; y: number } | null = lireDepart(); // en km, null = départ de demo.ts
   @observable public pointCoupeFeu: [number, number] | null = null;
   // Mini-interface de pilotage (touche I) et affichages optionnels.
   @observable public panneauVisible = true;
@@ -51,7 +66,14 @@ export class EffetsStore {
     makeObservable(this);
     this.simulation = simulation;
     // Les coupe-feux écrits dans le code sont tracés dès que la carte est chargée.
-    when(() => simulation.dataReady, () => { this.reconstruirePareFeux(); simulation.updateCellsStateFlag(); });
+    when(() => simulation.dataReady, () => {
+      if (this.departChoisi) {
+        simulation.sparks.length = 0;
+        simulation.sparks.push(new Vector2(...kmEnPieds(this.departChoisi)));
+      }
+      this.reconstruirePareFeux();
+      simulation.updateCellsStateFlag();
+    });
   }
 
   // ------------------------------------------------------------------ outils
@@ -104,9 +126,9 @@ export class EffetsStore {
 
   // ------------------------------------------------------------------ effets
   @action.bound public departDeFeu() {
-    DEMO.departsDeFeu.forEach(p => this.allumer(...kmEnPieds(p)));
+    this.departsActifs.forEach(p => this.allumer(...kmEnPieds(p)));
     this.lancer();
-    this.afficherBandeau("Départ de feu", "En pleine pinède");
+    this.afficherBandeau("Départ de feu", this.departChoisi ? "Départ choisi sur la carte" : "En pleine pinède");
   }
 
   // Remet la carte à zéro (coupe-feux conservés) et rallume le départ de feu de référence.
@@ -136,7 +158,7 @@ export class EffetsStore {
   @action.bound public pareFeux() {
     const sim = this.simulation;
     const { rayonKm, dureeOuvertureS } = DEMO.effets.pareFeux;
-    const centre = this.centreDuFeu() ?? kmEnPieds(DEMO.departsDeFeu[0]);
+    const centre = this.centreDuFeu() ?? kmEnPieds(this.departsActifs[0]);
     const rayon = rayonKm * KM_EN_PIEDS;
     const distance = (p: number[]) => Math.hypot(p[0] - centre[0], p[1] - centre[1]);
     const pistes = geo.pistes
@@ -340,6 +362,22 @@ export class EffetsStore {
     return pieds / 3.28084;
   }
 
+  // Départs utilisés par la relance et la touche F : le départ choisi, sinon ceux de demo.ts.
+  public get departsActifs() {
+    return this.departChoisi ? [this.departChoisi] : DEMO.departsDeFeu;
+  }
+
+  @action.bound public basculerModeDepart() {
+    this.modeSouris = this.modeSouris === "depart" ? null : "depart";
+    if (this.modeSouris) this.afficherBandeau("Départ du feu", "Cliquer sur la carte", 4);
+  }
+
+  @action.bound public departOrigine() {
+    this.departChoisi = null;
+    ecrireDepart(null);
+    this.afficherBandeau("Départ d'origine", "Rétabli pour la prochaine relance", 4);
+  }
+
   @action.bound public basculerAnalyse() { this.analyseOuverte = !this.analyseOuverte; }
   @action.bound public fermerAnalyse() { this.analyseOuverte = false; }
   @action.bound public basculerPanneau() { this.panneauVisible = !this.panneauVisible; }
@@ -372,6 +410,13 @@ export class EffetsStore {
 
   @action.bound public clicCarte(x: number, y: number) {
     const sim = this.simulation;
+    if (this.modeSouris === "depart") {
+      this.departChoisi = { x: Math.round(x / KM_EN_PIEDS * 100) / 100, y: Math.round(y / KM_EN_PIEDS * 100) / 100 };
+      ecrireDepart(this.departChoisi);
+      this.modeSouris = null;
+      this.afficherBandeau("Nouveau départ", "Enregistré : cliquer sur Relancer", 5);
+      return;
+    }
     if (this.modeSouris === "allumer") {
       this.allumer(x, y);
       this.lancer();

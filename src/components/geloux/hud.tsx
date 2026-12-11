@@ -1,6 +1,6 @@
 // Habillage plein écran de la démo Geloux : bandeau de titre, logos, indicateurs géants,
 // légende et bandeaux d'effets. Tout est dimensionné pour être lu à plusieurs mètres.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useStores } from "../../use-stores";
 import { FireState } from "../../models/cell";
@@ -15,6 +15,8 @@ import { AnalyseIA } from "./analyse-ia";
 import css from "./hud.scss";
 
 const HA_PAR_TERRAIN_DE_FOOT = 0.714; // terrain de 105 m x 68 m
+const HAUT_COLONNE_PX = 86;  // sous le header (71 px) avec une marge
+const BAS_COLONNE_PX = 64;   // au-dessus de la barre des sources
 
 const nombre = (n: number) => Math.round(n).toLocaleString("fr-FR");
 
@@ -29,6 +31,22 @@ export const GelouxHud = observer(function GelouxHud() {
   const { simulation: sim } = useStores();
   const effets = getEffets();
   const [flash, setFlash] = useState(false);
+  // La colonne de gauche (mini-interface et légende) se réduit si l'écran n'est pas assez haut,
+  // pour ne jamais passer sous le header.
+  const colonne = useRef<HTMLDivElement>(null);
+  const [echelle, setEchelle] = useState(1);
+  useLayoutEffect(() => {
+    const ajuster = () => {
+      if (!colonne.current) return;
+      const disponible = window.innerHeight - HAUT_COLONNE_PX - BAS_COLONNE_PX;
+      setEchelle(Math.min(1, disponible / colonne.current.offsetHeight));
+    };
+    ajuster();
+    const obs = new ResizeObserver(ajuster);
+    if (colonne.current) obs.observe(colonne.current);
+    window.addEventListener("resize", ajuster);
+    return () => { obs.disconnect(); window.removeEventListener("resize", ajuster); };
+  }, []);
 
   useEffect(() => {
     if (effets.flash === 0) {
@@ -78,7 +96,6 @@ export const GelouxHud = observer(function GelouxHud() {
         <div className={`${css.tuile} ${effets.tempeteEnCours ? css.alerte : ""}`}>
           <div className={css.etiquette}>Vent</div>
           <div className={css.valeur}>
-            <span className={css.fleche} style={{ transform: `rotate(${sim.wind.direction + 180}deg)` }}>&#x2191;</span>
             {nombre(ventKmh)} km/h
           </div>
           <div className={css.detail}>venant {degToCompassFr(sim.wind.direction)}</div>
@@ -93,7 +110,7 @@ export const GelouxHud = observer(function GelouxHud() {
         </div>
       </div>
 
-      <div className={css.colonneGauche}>
+      <div ref={colonne} className={css.colonneGauche} style={{ transform: `scale(${echelle})` }}>
       <PanneauPilotage />
       <div className={css.legende}>
         <div><span style={{ background: DEMO.couleurs.pinede }} />Pinède</div>
@@ -127,7 +144,7 @@ export const GelouxHud = observer(function GelouxHud() {
       {effets.boucleActive && <div className={css.pastilleBoucle}>Boucle</div>}
       {effets.modeSouris &&
         <div className={css.pastilleSouris}>
-          {effets.modeSouris === "coupeFeu" ? "Clic : tracer un coupe-feu" : "Clic : allumer un feu"}
+          {{ coupeFeu: "Clic : tracer un coupe-feu", allumer: "Clic : allumer un feu", depart: "Clic : choisir le départ du feu" }[effets.modeSouris]}
         </div>}
       <div className={`${css.flash} ${flash ? css.flashActif : ""}`} />
     </div>

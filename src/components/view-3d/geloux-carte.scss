@@ -61,3 +61,6 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 }
 .survolable:hover .infobulle { display: block; }
+.depart { @extend %etiquette; font-size: 17px;
+  &::before { background: #ff3b00; border-color: #fff; width: 14px; height: 14px; }
+  .nom:not(:empty) { background: rgba(200, 30, 0, 0.92); } }
