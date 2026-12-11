@@ -27,7 +27,7 @@ export type { Secheresse } from "./en-direct/reglages";
 
 export const DEMO = {
   // ---------------------------------------------------------------- Textes
-  titre: "Commune de geloux",
+  titre: "Étude de propagation : Zone A2 - Geloux",
   sousTitre: "Projet école ESNL : simulation pédagogique d'un feu de forêt",
 
   // Le vent et la sécheresse se règlent dans en-direct/ (sans rechargement).

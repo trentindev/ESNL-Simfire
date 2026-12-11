@@ -21,12 +21,14 @@ Ce projet est une adaptation de [wildfire-model](https://github.com/concord-cons
 - des effets déclenchés au clavier (orage sec, pare-feux, tempête, canicule) ;
 - la modification du code en direct dans VS Code : vent, vitesse, végétation, sécheresse, coupe-feux et
   départs de feu changent pendant que le feu brûle, sans recharger la page ;
-- une mini-interface de pilotage : cadran de direction du vent en degrés, curseur de force, affichage des flèches
-  de vent et des noms de lieux, tracé et effacement des coupe-feux ;
+- une mini-interface de pilotage : cadran de direction du vent en degrés, curseur de force, sélecteur de
+  sécheresse, affichage des flèches de vent et des noms de lieux, tracé et effacement des coupe-feux (avec leur
+  longueur totale affichée), bouton « Relancer l'incendie » sans rechargement de la page ;
 - le tracé d'un coupe-feu ou l'allumage d'un feu à la souris ;
 - un bouton « Analyse IA » (prototype en cours de développement) qui affiche les axes d'effort prioritaires
   contre l'incendie. Le texte est préparé à l'avance dans `src/geloux/analyse-ia.ts` à partir de 13 simulations
-  réelles du modèle et des textes réglementaires cités. Aucun appel réseau, aucune clé d'API ;
+  réelles du modèle et des textes réglementaires cités, avec une mini-carte des zones d'intervention
+  préconisées (agrandissement au clic). Aucun appel réseau, aucune clé d'API ;
 - les tests automatisés lancés dans le terminal.
 
 ## Installation (une seule fois, avec une connexion Internet)

@@ -71,7 +71,7 @@ export const ANALYSE_IA = {
       reference: "RIPFCI, art. 3 à 5 : vigilance verte du 1er octobre à fin février, jaune du 1er mars au 30 septembre, orange, rouge et noire sur décision du préfet ; en orange et rouge, moteurs interdits de 14 h à 22 h dans les espaces exposés.",
     },
     {
-      titre: "5. Supprimer les départs de feu d'origine humaine",
+      titre: "5. Réduire les départs de feu d'origine humaine",
       chiffre: "×2,7",
       texte: "Passer d'une sécheresse moyenne à une sécheresse sévère multiplie la surface brûlée par 2,7. Doubler le vent, de 20 à 40 km/h, la multiplie par 2,4. Les jours secs et venteux, chaque départ évité compte.",
       reference: "RIPFCI : brûlage des déchets verts interdit toute l'année (art. 21), lanternes volantes interdites (art. 22), feu interdit dans les bois et à moins de 200 m (art. 25), cigarette interdite dès la vigilance jaune (art. 25), incinérations suspendues dès que le vent dépasse 5 m/s, soit 18 km/h (art. 27).",

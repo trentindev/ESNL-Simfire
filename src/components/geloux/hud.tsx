@@ -87,6 +87,10 @@ export const GelouxHud = observer(function GelouxHud() {
           <div className={css.etiquette}>Végétation</div>
           <div className={css.valeurMoyenne}>{secheresse}</div>
         </div>
+        <div className={css.tuile}>
+          <div className={css.etiquette}>Coupe-feux tracés</div>
+          <div className={css.valeurMoyenne}>{nombre(Math.round(effets.longueurCoupeFeuxM / 10) * 10)} m</div>
+        </div>
       </div>
 
       <div className={css.colonneGauche}>

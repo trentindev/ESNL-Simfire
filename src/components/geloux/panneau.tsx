@@ -5,6 +5,7 @@ import React, { useRef } from "react";
 import { observer } from "mobx-react";
 import { getEffets } from "../../geloux/effets";
 import { degToCompassFr } from "../wind-dial";
+import { DroughtLevel } from "../../types";
 import css from "./panneau.scss";
 
 const TAILLE = 156;            // taille du cadran en pixels
@@ -12,6 +13,10 @@ const CENTRE = TAILLE / 2;
 const RAYON = 54;
 const PAS_DEGRES = 5;
 const VENT_MAX_KMH = 100;
+const SECHERESSES: [DroughtLevel, string][] = [
+  [DroughtLevel.NoDrought, "Aucune"], [DroughtLevel.MildDrought, "Légère"],
+  [DroughtLevel.MediumDrought, "Moyenne"], [DroughtLevel.SevereDrought, "Sévère"],
+];
 const POINTS_CARDINAUX = [["N", 0], ["E", 90], ["S", 180], ["O", 270]] as const;
 
 // Position sur le cadran d'un angle en degrés (0 = nord, sens des aiguilles d'une montre).
@@ -87,6 +92,12 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
         onChange={e => effets.reglerVent(Number(e.target.value), direction)}
         onPointerUp={e => e.currentTarget.blur()} />
 
+      <div className={css.titre}>Sécheresse</div>
+      <div className={`${css.boutons} ${css.serres}`}>
+        {SECHERESSES.map(([niveau, nom]) =>
+          <Bouton key={nom} actif={effets.secheresseDeBase === niveau} onClick={() => effets.reglerSecheresse(niveau)}>{nom}</Bouton>)}
+      </div>
+
       <div className={css.titre}>Affichage</div>
       <div className={css.boutons}>
         <Bouton actif={effets.afficherVent} onClick={effets.basculerAfficherVent}>Flèches de vent</Bouton>
@@ -99,8 +110,9 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
         <Bouton onClick={effets.effacerCoupeFeux}>Tout effacer</Bouton>
       </div>
 
-      <div className={css.titre}>Analyse</div>
+      <div className={css.titre}>Incendie</div>
       <div className={css.boutons}>
+        <Bouton onClick={effets.relancer}>Relancer l&apos;incendie</Bouton>
         <Bouton actif={effets.analyseOuverte} onClick={effets.basculerAnalyse}>Analyse IA</Bouton>
       </div>
     </div>

@@ -30,6 +30,7 @@
 .curseur { width: 100%; margin: 6px 0 2px; accent-color: var(--accent); cursor: pointer; }
 
 .boutons { display: flex; gap: 8px; }
+.serres { gap: 5px; .bouton { padding: 6px 2px; font-size: 13px; } }
 .bouton {
   flex: 1;
   padding: 6px 8px;

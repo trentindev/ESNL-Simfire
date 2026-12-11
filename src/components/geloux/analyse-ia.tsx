@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { getEffets } from "../../geloux/effets";
 import { ANALYSE_IA } from "../../geloux/analyse-ia";
+import { MiniCarte } from "./mini-carte";
 import css from "./analyse-ia.scss";
 
 const DUREE_ETAPE_MS = 900;
@@ -20,13 +21,14 @@ export const AnalyseIA = observer(function AnalyseIA() {
   const effets = getEffets();
   const [etape, setEtape] = useState(0);
   const [ecrits, setEcrits] = useState(0);
+  const [agrandie, setAgrandie] = useState(false);
   const corps = useRef<HTMLDivElement>(null);
   const ouverte = effets.analyseOuverte;
 
   // Remise à zéro à chaque ouverture, puis déroulé des étapes et de la rédaction.
   useEffect(() => {
     if (!ouverte) return;
-    setEtape(0); setEcrits(0);
+    setEtape(0); setEcrits(0); setAgrandie(false);
     let t: number;
     const debut = performance.now();
     const boucle = () => {
@@ -38,7 +40,11 @@ export const AnalyseIA = observer(function AnalyseIA() {
       t = requestAnimationFrame(boucle);
     };
     t = requestAnimationFrame(boucle);
-    const surTouche = (e: KeyboardEvent) => { if (e.key === "Escape") effets.fermerAnalyse(); };
+    // Échap ferme d'abord la carte agrandie, puis la fenêtre.
+    const surTouche = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setAgrandie(a => { if (!a) effets.fermerAnalyse(); return false; });
+    };
     window.addEventListener("keydown", surTouche);
     return () => { cancelAnimationFrame(t); window.removeEventListener("keydown", surTouche); };
   }, [ouverte, effets]);
@@ -62,6 +68,7 @@ export const AnalyseIA = observer(function AnalyseIA() {
   const conditions = enRedaction ? morceau(ANALYSE_IA.conditions) : null;
 
   return (
+    <>
     <div className={css.fenetre}>
       <div className={css.entete}>
         <div className={css.titre}>{ANALYSE_IA.titre}</div>
@@ -75,6 +82,11 @@ export const AnalyseIA = observer(function AnalyseIA() {
           {ANALYSE_IA.etapes.map((e, i) => i <= etape &&
             <li key={e} className={i < etape ? css.faite : css.enCours}>{e}{i < etape ? "" : "…"}</li>)}
         </ul>
+        {enRedaction &&
+          <div className={css.vignette} onClick={() => setAgrandie(true)} title="Cliquer pour agrandir">
+            <MiniCarte />
+            <div className={css.vignetteTexte}>Zones d&apos;intervention préconisées<br /><small>Cliquer pour agrandir</small></div>
+          </div>}
         {conditions && <p className={css.conditions}>{conditions}</p>}
         {enRedaction && ANALYSE_IA.sections.map(s => {
           const titre = morceau(s.titre), texte = morceau(s.texte), ref = morceau(s.reference ?? "");
@@ -94,5 +106,11 @@ export const AnalyseIA = observer(function AnalyseIA() {
       </div>
       <div className={css.avertissement}>{ANALYSE_IA.avertissement}</div>
     </div>
+    {agrandie &&
+      <div className={css.popup} onClick={() => setAgrandie(false)}>
+        <div className={css.popupTitre}>Zones d&apos;intervention préconisées : scénario de référence</div>
+        <MiniCarte grand={true} />
+      </div>}
+    </>
   );
 });

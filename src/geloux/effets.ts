@@ -38,9 +38,9 @@ export class EffetsStore {
   // la dernière action l'emporte. Le vent est en unités internes du modèle.
   @observable public ventDeBase = { speed: 0, direction: 270 };
   private derniersReglages: Record<string, string> = {};
-  private secheresseDeBase: DroughtLevel = DroughtLevel.MediumDrought;
-  private coupeFeuxCode: number[][][] = [];      // tracés du fichier reglages.ts (en pieds)
-  private coupeFeuxSouris: number[][][] = [];    // tracés à la souris (en pieds)
+  @observable public secheresseDeBase: DroughtLevel = DroughtLevel.MediumDrought;
+  @observable private coupeFeuxCode: number[][][] = [];      // tracés du fichier reglages.ts (en pieds)
+  @observable private coupeFeuxSouris: number[][][] = [];    // tracés à la souris (en pieds)
   private foyersAllumes = new Set<string>();
 
   private simulation: SimulationModel;
@@ -107,6 +107,12 @@ export class EffetsStore {
     DEMO.departsDeFeu.forEach(p => this.allumer(...kmEnPieds(p)));
     this.lancer();
     this.afficherBandeau("Départ de feu", "En pleine pinède");
+  }
+
+  // Remet la carte à zéro (coupe-feux conservés) et rallume le départ de feu de référence.
+  @action.bound public relancer() {
+    this.recommencer();
+    this.departDeFeu();
   }
 
   @action.bound public orageSec() {
@@ -209,14 +215,14 @@ export class EffetsStore {
     this.caniculeEnCours = false;
     this.modeSouris = null;
     this.pointCoupeFeu = null;
-    this.coupeFeuxSouris = [];
+    // Les coupe-feux tracés à la souris sont conservés : on compare le même feu avec et sans.
     this.foyersAllumes.clear();
     sim.restart();
     sim.zones.forEach(z => { z.droughtLevel = this.secheresseDeBase; });
     sim.sparks.length = 0;
     this.regler(this.ventDeBase.speed, this.ventDeBase.direction);
     // Les coupe-feux écrits dans le code sont reconstruits après la remise à zéro.
-    this.coupeFeuxCode.forEach(l => this.tracerPareFeu(l));
+    [...this.coupeFeuxCode, ...this.coupeFeuxSouris].forEach(l => this.tracerPareFeu(l));
     sim.updateCellsStateFlag();
   }
 
@@ -315,6 +321,23 @@ export class EffetsStore {
 
   public get ventDeBaseKmh() {
     return this.ventDeBase.speed / WIND_SCALE_FACTOR / KMH_EN_MPH;
+  }
+
+  // Sécheresse de référence, réglée depuis la mini-interface.
+  @action.bound public reglerSecheresse(niveau: DroughtLevel) {
+    const sim = this.simulation;
+    this.secheresseDeBase = niveau;
+    if (!this.caniculeEnCours) sim.zones.forEach(z => { z.droughtLevel = niveau; });
+    sim.updateCellsStateFlag();
+  }
+
+  // Longueur totale des coupe-feux tracés (code et souris), en mètres.
+  public get longueurCoupeFeuxM() {
+    let pieds = 0;
+    [...this.coupeFeuxCode, ...this.coupeFeuxSouris].forEach(l => {
+      for (let k = 0; k < l.length - 1; k++) pieds += Math.hypot(l[k + 1][0] - l[k][0], l[k + 1][1] - l[k][1]);
+    });
+    return pieds / 3.28084;
   }
 
   @action.bound public basculerAnalyse() { this.analyseOuverte = !this.analyseOuverte; }
