@@ -98,6 +98,11 @@ export const PanneauPilotage = observer(function PanneauPilotage() {
         <Bouton actif={effets.modeSouris === "coupeFeu"} onClick={effets.basculerModeCoupeFeu}>Tracer</Bouton>
         <Bouton onClick={effets.effacerCoupeFeux}>Tout effacer</Bouton>
       </div>
+
+      <div className={css.titre}>Analyse</div>
+      <div className={css.boutons}>
+        <Bouton actif={effets.analyseOuverte} onClick={effets.basculerAnalyse}>Analyse IA</Bouton>
+      </div>
     </div>
   );
 });

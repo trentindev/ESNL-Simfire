@@ -1,0 +1,65 @@
+// Fenêtre « Analyse IA », posée sur la carte entre la colonne de gauche et les tuiles.
+.fenetre {
+  pointer-events: auto;
+  position: absolute;
+  top: 90px; bottom: 64px;
+  left: 350px; right: 320px;
+  display: flex; flex-direction: column;
+  background: rgba(8, 16, 28, 0.95);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  animation: ouverture 0.35s ease-out;
+}
+@keyframes ouverture {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.entete {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.titre { font-size: 26px; font-weight: 700; color: var(--accent); }
+.actions { display: flex; gap: 10px; }
+.actions button {
+  padding: 6px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  background: transparent; color: #fff;
+  font: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer;
+  &:hover { border-color: #fff; }
+}
+.corps { flex: 1; overflow-y: auto; padding: 14px 24px 18px; font-size: 18px; line-height: 1.45; }
+.etapes {
+  list-style: none; margin: 0 0 10px; padding: 0;
+  font-size: 15px;
+  li { padding: 2px 0; }
+  .faite { opacity: 0.6; &::before { content: "OK  "; color: #6fdc8c; font-weight: 700; } }
+  .enCours { color: #ffd23f; }
+}
+.conditions { margin: 6px 0 14px; font-style: italic; opacity: 0.9; }
+.section {
+  display: flex; gap: 18px; align-items: flex-start;
+  margin-bottom: 14px;
+  p { margin: 4px 0; }
+}
+.chiffre {
+  flex: 0 0 112px;
+  font-size: 34px; font-weight: 700; color: var(--accent);
+  text-align: right; line-height: 1.1;
+}
+.sectionTitre { font-size: 20px; font-weight: 700; }
+.reference { font-size: 15px; opacity: 0.75; }
+.curseur {
+  display: inline-block; width: 10px; height: 20px;
+  background: var(--accent);
+  animation: clignote 0.8s steps(1) infinite;
+}
+@keyframes clignote { 50% { opacity: 0; } }
+.avertissement {
+  padding: 8px 20px;
+  font-size: 13px; opacity: 0.8;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}

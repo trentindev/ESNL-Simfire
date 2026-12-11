@@ -11,6 +11,7 @@ import { KMH_EN_MPH } from "../../geloux/preset";
 import { degToCompassFr } from "../wind-dial";
 import geo from "../../geloux/donnees-geo.json";
 import { PanneauPilotage } from "./panneau";
+import { AnalyseIA } from "./analyse-ia";
 import css from "./hud.scss";
 
 const HA_PAR_TERRAIN_DE_FOOT = 0.714; // terrain de 105 m x 68 m
@@ -118,6 +119,7 @@ export const GelouxHud = observer(function GelouxHud() {
           <div className={css.effetTexte}>{effets.bandeau.texte}</div>
         </div>
       }
+      <AnalyseIA />
       {effets.boucleActive && <div className={css.pastilleBoucle}>Boucle</div>}
       {effets.modeSouris &&
         <div className={css.pastilleSouris}>

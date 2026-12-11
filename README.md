@@ -24,6 +24,9 @@ Ce projet est une adaptation de [wildfire-model](https://github.com/concord-cons
 - une mini-interface de pilotage : cadran de direction du vent en degrés, curseur de force, affichage des flèches
   de vent et des noms de lieux, tracé et effacement des coupe-feux ;
 - le tracé d'un coupe-feu ou l'allumage d'un feu à la souris ;
+- un bouton « Analyse IA » (prototype en cours de développement) qui affiche les axes d'effort prioritaires
+  contre l'incendie. Le texte est préparé à l'avance dans `src/geloux/analyse-ia.ts` à partir de 13 simulations
+  réelles du modèle et des textes réglementaires cités. Aucun appel réseau, aucune clé d'API ;
 - les tests automatisés lancés dans le terminal.
 
 ## Installation (une seule fois, avec une connexion Internet)

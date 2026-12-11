@@ -32,6 +32,7 @@ export class EffetsStore {
   @observable public panneauVisible = true;
   @observable public afficherVent = DEMO.carte.vent;
   @observable public afficherNoms = true;
+  @observable public analyseOuverte = false;     // fenêtre « Analyse IA » (prototype)
 
   // Valeurs de référence, venant des réglages en direct ou de la mini-interface :
   // la dernière action l'emporte. Le vent est en unités internes du modèle.
@@ -316,6 +317,8 @@ export class EffetsStore {
     return this.ventDeBase.speed / WIND_SCALE_FACTOR / KMH_EN_MPH;
   }
 
+  @action.bound public basculerAnalyse() { this.analyseOuverte = !this.analyseOuverte; }
+  @action.bound public fermerAnalyse() { this.analyseOuverte = false; }
   @action.bound public basculerPanneau() { this.panneauVisible = !this.panneauVisible; }
   @action.bound public basculerAfficherVent() { this.afficherVent = !this.afficherVent; }
   @action.bound public basculerAfficherNoms() { this.afficherNoms = !this.afficherNoms; }
