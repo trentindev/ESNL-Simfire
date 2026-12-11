@@ -21,6 +21,8 @@ Ce projet est une adaptation de [wildfire-model](https://github.com/concord-cons
 - des effets déclenchés au clavier (orage sec, pare-feux, tempête, canicule) ;
 - la modification du code en direct dans VS Code : vent, vitesse, végétation, sécheresse, coupe-feux et
   départs de feu changent pendant que le feu brûle, sans recharger la page ;
+- une mini-interface de pilotage : cadran de direction du vent en degrés, curseur de force, affichage des flèches
+  de vent et des noms de lieux, tracé et effacement des coupe-feux ;
 - le tracé d'un coupe-feu ou l'allumage d'un feu à la souris ;
 - les tests automatisés lancés dans le terminal.
 
@@ -65,6 +67,11 @@ Le fichier `meteo-api.json` reprend le format de réponse de l'API publique Open
 enregistrée et modifiable à la main : l'application n'appelle aucun service en ligne. Chaque enregistrement
 (Ctrl+S) est appliqué en une à deux secondes et un bandeau « Code modifié » le signale à l'écran.
 
+La mini-interface (en bas à gauche, au-dessus de la légende) agit sur le vent et les coupe-feux. Code et interface
+modifient les mêmes valeurs : la dernière action l'emporte et l'interface affiche toujours la valeur en cours.
+Un enregistrement du code ne change que les réglages réellement modifiés dans le fichier. L'interface ne réécrit
+pas les fichiers du dossier `en-direct/`.
+
 Réglages d'apparence, appliqués avec un rechargement de la page, dans `src/geloux/demo.ts` : couleurs, exagération
 du relief, inclinaison de la caméra, départ de feu initial, éléments affichés et scénario du mode boucle.
 
@@ -85,6 +92,7 @@ Repères : bourg de Geloux (5 ; 9), Saint-Martin-d'Oney (4,9 ; 3,2).
 | B | Mode boucle (scénario automatique) |
 | L | Coupe-feu à la souris : un clic pour le départ, un clic pour l'arrivée (L à nouveau pour quitter) |
 | A | Allumer un feu à chaque clic sur la carte (A à nouveau pour quitter) |
+| I | Afficher ou masquer la mini-interface de pilotage |
 | H | Afficher la barre d'outils d'origine |
 
 ## Pile technique

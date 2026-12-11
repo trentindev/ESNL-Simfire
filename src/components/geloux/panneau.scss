@@ -1,0 +1,44 @@
+// Mini-interface de pilotage, au-dessus de la légende.
+.panneau {
+  pointer-events: auto;
+  width: 300px;
+  box-sizing: border-box;
+  background: rgba(10, 20, 35, 0.88);
+  border-radius: 8px;
+  border-top: 4px solid var(--accent);
+  padding: 8px 14px 12px;
+  font-size: 14px;
+  user-select: none;
+}
+.titre {
+  margin: 6px 0 4px;
+  font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; opacity: 0.8;
+}
+.ligneVent { display: flex; align-items: center; gap: 10px; }
+.valeurs { line-height: 1.25; }
+.grand { font-size: 22px; font-weight: 700; }
+.petit { font-size: 13px; opacity: 0.85; margin-bottom: 4px; }
+
+.cadran { cursor: crosshair; touch-action: none; flex-shrink: 0; }
+.cercle { fill: rgba(255, 255, 255, 0.06); stroke: rgba(255, 255, 255, 0.55); stroke-width: 2; }
+.graduation { stroke: rgba(255, 255, 255, 0.6); stroke-width: 1.5; }
+.cardinal { fill: #fff; font-size: 12px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.aiguille { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+.pointe { fill: var(--accent); }
+.origine { fill: #fff; stroke: var(--accent); stroke-width: 3; }
+
+.curseur { width: 100%; margin: 6px 0 2px; accent-color: var(--accent); cursor: pointer; }
+
+.boutons { display: flex; gap: 8px; }
+.bouton {
+  flex: 1;
+  padding: 6px 8px;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  background: transparent;
+  color: #fff;
+  font: inherit; font-weight: 700;
+  cursor: pointer;
+  &:hover { border-color: #fff; }
+  &.actif { background: var(--accent); border-color: var(--accent); }
+}

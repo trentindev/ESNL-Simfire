@@ -1,5 +1,5 @@
 // Effets spectaculaires de la démo Geloux, déclenchés au clavier ou par le mode boucle.
-import { action, makeObservable, observable } from "mobx";
+import { action, makeObservable, observable, when } from "mobx";
 import { Vector2 } from "three";
 import { SimulationModel } from "../models/simulation";
 import { FireState } from "../models/cell";
@@ -28,9 +28,15 @@ export class EffetsStore {
   @observable public caniculeEnCours = false;
   @observable public modeSouris: "coupeFeu" | "allumer" | null = null;
   @observable public pointCoupeFeu: [number, number] | null = null;
+  // Mini-interface de pilotage (touche I) et affichages optionnels.
+  @observable public panneauVisible = true;
+  @observable public afficherVent = DEMO.carte.vent;
+  @observable public afficherNoms = true;
 
-  // Valeurs de référence, venant des réglages en direct (le vent vient de l'« API météo »).
-  private ventDeBase = { speed: 0, direction: 270 };
+  // Valeurs de référence, venant des réglages en direct ou de la mini-interface :
+  // la dernière action l'emporte. Le vent est en unités internes du modèle.
+  @observable public ventDeBase = { speed: 0, direction: 270 };
+  private derniersReglages: Record<string, string> = {};
   private secheresseDeBase: DroughtLevel = DroughtLevel.MediumDrought;
   private coupeFeuxCode: number[][][] = [];      // tracés du fichier reglages.ts (en pieds)
   private coupeFeuxSouris: number[][][] = [];    // tracés à la souris (en pieds)
@@ -43,6 +49,8 @@ export class EffetsStore {
   constructor(simulation: SimulationModel) {
     makeObservable(this);
     this.simulation = simulation;
+    // Les coupe-feux écrits dans le code sont tracés dès que la carte est chargée.
+    when(() => simulation.dataReady, () => { this.reconstruirePareFeux(); simulation.updateCellsStateFlag(); });
   }
 
   // ------------------------------------------------------------------ outils
@@ -227,37 +235,48 @@ export class EffetsStore {
   @action.bound public appliquerEnDirect(r: typeof TypeReglages, meteo: IMeteoApi, enCours: boolean) {
     const sim = this.simulation;
     const changements: string[] = [];
+    // Seules les valeurs réellement modifiées dans le code sont appliquées : un réglage fait
+    // depuis la mini-interface reste en place tant que le code de ce réglage ne change pas.
+    const modifie = (cle: string, valeur: unknown) => {
+      const texte = JSON.stringify(valeur);
+      if (this.derniersReglages[cle] === texte) return false;
+      this.derniersReglages[cle] = texte;
+      return true;
+    };
 
     // Vent, lu dans la réponse de l'API météo (km/h et degrés d'où vient le vent).
-    const vent = {
-      speed: meteo.current.wind_speed_10m * KMH_EN_MPH * WIND_SCALE_FACTOR,
-      direction: ((meteo.current.wind_direction_10m % 360) + 360) % 360,
-    };
-    if (vent.speed !== this.ventDeBase.speed || vent.direction !== this.ventDeBase.direction) changements.push("vent");
-    this.ventDeBase = vent;
-    if (!this.tempeteEnCours) this.regler(vent.speed, vent.direction);
+    if (modifie("vent", [meteo.current.wind_speed_10m, meteo.current.wind_direction_10m])) {
+      this.reglerVent(meteo.current.wind_speed_10m, meteo.current.wind_direction_10m);
+      changements.push("vent");
+    }
 
     // Vitesse d'écoulement du temps.
-    if (sim.multiplicateurVitesse !== r.vitesseSimulation) changements.push("vitesse");
-    sim.multiplicateurVitesse = r.vitesseSimulation;
+    if (modifie("vitesse", r.vitesseSimulation)) {
+      sim.multiplicateurVitesse = r.vitesseSimulation;
+      changements.push("vitesse");
+    }
 
     // Végétation de chaque zone (0 pinède, 1 landes, 2 cultures sur la carte réelle).
-    const voulues = [r.vegetation.zonePinede, r.vegetation.zoneLande, r.vegetation.zoneCultures].map(v => VEGETATION[v]);
-    sim.zones.forEach((z, i) => {
-      if (voulues[i] !== undefined && z.vegetation !== voulues[i]) { z.vegetation = voulues[i]; changements.push("végétation"); }
-    });
+    if (modifie("vegetation", r.vegetation)) {
+      const voulues = [r.vegetation.zonePinede, r.vegetation.zoneLande, r.vegetation.zoneCultures].map(v => VEGETATION[v]);
+      sim.zones.forEach((z, i) => { if (voulues[i] !== undefined) z.vegetation = voulues[i]; });
+      changements.push("végétation");
+    }
 
     // Sécheresse.
     const niveau = secheresseVersNiveau[r.secheresse];
-    if (niveau !== undefined && niveau !== this.secheresseDeBase) changements.push("sécheresse");
-    if (niveau !== undefined) this.secheresseDeBase = niveau;
-    if (!this.caniculeEnCours) sim.zones.forEach(z => { z.droughtLevel = this.secheresseDeBase; });
+    if (modifie("secheresse", r.secheresse) && niveau !== undefined) {
+      this.secheresseDeBase = niveau;
+      if (!this.caniculeEnCours) sim.zones.forEach(z => { z.droughtLevel = this.secheresseDeBase; });
+      changements.push("sécheresse");
+    }
 
     // Coupe-feux du code : on efface les anciens tracés, puis on trace les nouveaux.
-    const nouveaux = r.coupeFeux.map(c => [kmEnPieds({ x: c.de[0], y: c.de[1] }), kmEnPieds({ x: c.a[0], y: c.a[1] })]);
-    if (JSON.stringify(nouveaux) !== JSON.stringify(this.coupeFeuxCode)) changements.push("coupe-feux");
-    this.coupeFeuxCode = nouveaux;
-    if (sim.dataReady) this.reconstruirePareFeux();
+    if (modifie("coupeFeux", r.coupeFeux)) {
+      this.coupeFeuxCode = r.coupeFeux.map(c => [kmEnPieds({ x: c.de[0], y: c.de[1] }), kmEnPieds({ x: c.a[0], y: c.a[1] })]);
+      if (sim.dataReady) this.reconstruirePareFeux();
+      changements.push("coupe-feux");
+    }
 
     // Nouveaux foyers : chacun n'est allumé qu'une fois.
     r.nouveauxFoyers.forEach(f => {
@@ -281,6 +300,36 @@ export class EffetsStore {
     const sim = this.simulation;
     sim.cells.forEach(c => { c.isPareFeu = false; });
     [...this.pistesOuvertes, ...this.coupeFeuxCode, ...this.coupeFeuxSouris].forEach(l => this.tracerPareFeu(l));
+  }
+
+  // ------------------------------------------------------------------ mini-interface
+  // Vent de référence en km/h et en degrés (direction d'où vient le vent, 0 = nord).
+  @action.bound public reglerVent(kmh: number, degres: number) {
+    this.ventDeBase = {
+      speed: Math.max(0, kmh) * KMH_EN_MPH * WIND_SCALE_FACTOR,
+      direction: ((Math.round(degres) % 360) + 360) % 360,
+    };
+    if (!this.tempeteEnCours) this.regler(this.ventDeBase.speed, this.ventDeBase.direction);
+  }
+
+  public get ventDeBaseKmh() {
+    return this.ventDeBase.speed / WIND_SCALE_FACTOR / KMH_EN_MPH;
+  }
+
+  @action.bound public basculerPanneau() { this.panneauVisible = !this.panneauVisible; }
+  @action.bound public basculerAfficherVent() { this.afficherVent = !this.afficherVent; }
+  @action.bound public basculerAfficherNoms() { this.afficherNoms = !this.afficherNoms; }
+
+  // Efface tous les coupe-feux : souris, code (jusqu'au prochain enregistrement) et pistes ouvertes.
+  @action.bound public effacerCoupeFeux() {
+    const sim = this.simulation;
+    this.coupeFeuxSouris = [];
+    this.coupeFeuxCode = [];
+    this.pistesOuvertes = [];
+    this.pointCoupeFeu = null;
+    delete this.derniersReglages.coupeFeux;
+    sim.cells.forEach(c => { c.isPareFeu = false; });
+    sim.updateCellsStateFlag();
   }
 
   // ------------------------------------------------------------------ souris

@@ -122,7 +122,7 @@ export const GelouxCarte = observer(function GelouxCarte() {
       {carte.limiteCommune && <Couche points={couches.commune} couleur="#ff4fd8" epaisseur={4} pointilles={true} />}
       <Couche points={pistesOuvertes} couleur="#ff9a1f" epaisseur={2.5} />
 
-      {carte.villages && geo.villages.map(v =>
+      {carte.villages && effets.afficherNoms && geo.villages.map(v =>
         <Etiquette key={v.name} sim={sim} x={v.x} y={v.y} texte={v.name.replace(/-/g, "\u2011")}
           classe={v.name === "Geloux" ? css.villagePrincipal : css.village}
           info={v.population ? `${v.population.toLocaleString("fr-FR")} habitants (OpenStreetMap)` : undefined} />
@@ -130,10 +130,10 @@ export const GelouxCarte = observer(function GelouxCarte() {
       {carte.lieux && geo.lieux.filter(l => LIEUX_AFFICHES[l.name]).map(l =>
         <Etiquette key={l.name} sim={sim} x={l.x} y={l.y} texte="" classe={css.lieu} info={LIEUX_AFFICHES[l.name]} />
       )}
-      {carte.hameaux && hameauxEspaces.map(h =>
+      {carte.hameaux && effets.afficherNoms && hameauxEspaces.map(h =>
         <Etiquette key={h.name} sim={sim} x={h.x} y={h.y} texte={h.name} classe={css.hameau} />
       )}
-      {carte.ruisseaux && geo.nomsCoursDEau.map(c =>
+      {carte.ruisseaux && effets.afficherNoms && geo.nomsCoursDEau.map(c =>
         <Etiquette key={c.name} sim={sim} x={c.x} y={c.y} texte={c.name}
           classe={c.name === "La Midouze" ? css.riviere : css.ruisseau}
           info={c.name === "La Midouze" ? "Affluent de l'Adour" : undefined} />

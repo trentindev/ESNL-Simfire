@@ -16,6 +16,7 @@ export const TOUCHES: Record<string, string> = {
   B: "Mode boucle",
   L: "Tracer un coupe-feu à la souris",
   A: "Allumer un feu à la souris",
+  I: "Afficher ou masquer la mini-interface",
   H: "Barre d'outils d'origine",
 };
 
@@ -44,7 +45,7 @@ export const useGelouxPilotage = () => {
     const actions: Record<string, () => void> = {
       f: effets.departDeFeu, o: effets.orageSec, p: effets.pareFeux, t: effets.tempete, c: effets.canicule,
       " ": effets.pauseOuReprise, r: effets.recommencer, b: effets.basculerBoucle, h: effets.basculerBarreOutils,
-      l: effets.basculerModeCoupeFeu, a: effets.basculerModeAllumer,
+      l: effets.basculerModeCoupeFeu, a: effets.basculerModeAllumer, i: effets.basculerPanneau,
     };
     const surTouche = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;

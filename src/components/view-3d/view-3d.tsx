@@ -8,6 +8,7 @@ import { Terrain } from "./terrain";
 import { ZoneLines } from "./zone-lines";
 import { GelouxCarte } from "./geloux-carte";
 import { GelouxVent } from "./geloux-vent";
+import { getEffets } from "../../geloux/effets";
 import { DEMO } from "../../geloux/demo";
 import { SparksContainer } from "./spark";
 import * as THREE from "three";
@@ -231,7 +232,7 @@ export const View3d = observer(function View3d() {
         <Terrain ref={terrainRef}/>
         <ZoneLines/>
         {simulation.config.modeGeloux && <GelouxCarte/>}
-        {simulation.config.modeGeloux && DEMO.carte.vent && <GelouxVent/>}
+        {simulation.config.modeGeloux && getEffets()?.afficherVent && <GelouxVent/>}
         <SparksContainer dragPlane={terrainRef}/>
         <FireLineMarkersContainer dragPlane={terrainRef}/>
         <TownMarkersContainer/>

@@ -10,6 +10,7 @@ import { droughtDisplayLabels } from "../../types";
 import { KMH_EN_MPH } from "../../geloux/preset";
 import { degToCompassFr } from "../wind-dial";
 import geo from "../../geloux/donnees-geo.json";
+import { PanneauPilotage } from "./panneau";
 import css from "./hud.scss";
 
 const HA_PAR_TERRAIN_DE_FOOT = 0.714; // terrain de 105 m x 68 m
@@ -87,6 +88,8 @@ export const GelouxHud = observer(function GelouxHud() {
         </div>
       </div>
 
+      <div className={css.colonneGauche}>
+      <PanneauPilotage />
       <div className={css.legende}>
         <div><span style={{ background: DEMO.couleurs.pinede }} />Pinède</div>
         <div><span style={{ background: DEMO.couleurs.lande }} />Landes et coupes</div>
@@ -98,6 +101,7 @@ export const GelouxHud = observer(function GelouxHud() {
         <div><span className={css.trait} style={{ background: "#ffd23f" }} />Routes principales</div>
         <div><span className={css.trait} style={{ background: "#f4ead0" }} />Pistes forestières (DFCI)</div>
         <div><span className={css.trait} style={{ background: DEMO.couleurs.eau }} />Midouze et ruisseaux</div>
+      </div>
       </div>
 
       <div className={css.sources}>
